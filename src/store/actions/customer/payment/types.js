@@ -1,0 +1,3 @@
+// get payment
+export const GET_PAYMENT_METHOD = 'GET_PAYMENT_METHOD';
+export const GET_PAYMENT_METHOD_ERROR = 'GET_PAYMENT_METHOD_ERROR';
