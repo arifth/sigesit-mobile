@@ -23,10 +23,8 @@ import {paymentAction} from '../../../../store/actions/customer/payment';
 import {profileAction} from '../../../../store/actions/customer/profile';
 import {connect, useSelector} from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Modalize} from 'react-native-modalize';
 import LoadingComp from '../../../../component/LoadingComp';
-import axios from 'axios';
-import {APP_ENV} from '@env';
+import {BottomSheet} from 'react-native-elements';
 
 const TambahPerbaikanScreen = ({
   navigation,
@@ -35,9 +33,8 @@ const TambahPerbaikanScreen = ({
   profileAction,
   postPerbaikanMesin,
 }) => {
-  const modalizeMesinRef = useRef(null);
-  const modalizeRef = useRef(null);
-  const modalizePaymentRef = useRef(null);
+  const [modalMesinRef, setModalMesinRef] = useState(false);
+  const [modalPaymenRef, setModalPaymentRef] = useState(false);
   const [token, setToken] = useState(null);
   const [nomorMesinID, setNomorMesinID] = useState('');
   const [nomorMesin, setNomorMesin] = useState('');
@@ -48,10 +45,10 @@ const TambahPerbaikanScreen = ({
   const [paymentMethodTitle, setPaymentMethodTitle] = useState('');
   const [paymentMethodID, setPaymentMethodID] = useState('');
   const loading = useSelector(state => state.dataMesin.loading);
-  const categoryMachine = useSelector(state => state.dataMesin?.mesin_category);
+  // const categoryMachine = useSelector(state => state.dataMesin?.mesin_category);
   const paymentMethod = useSelector(state => state.dataPayment?.payment);
   const listMesin = useSelector(state => state.dataProfile?.profile?.machines);
-  console.log(listMesin, 'list mesin');
+  // console.log(listMesin, 'list mesin');
 
   useEffect(() => {
     // get data login
@@ -106,64 +103,26 @@ const TambahPerbaikanScreen = ({
     setImageMesin(newFormLink);
   };
 
-  // const renderItem = ({item, index}) => {
-  //   return (
-  //     <TouchableOpacity
-  //       onPress={() => {
-  //         if (
-  //           item.category == 'Kontrak Service' ||
-  //           item.category == 'Rental' ||
-  //           item.category == 'Garansi'
-  //         ) {
-  //           setHidePayment(false);
-  //           setMesinCategoryTitle(item.category);
-  //         } else {
-  //           setHidePayment(true);
-  //           paymentAction(token);
-  //           setMesinCategoryTitle(item.category);
-  //         }
-  //         modalizeRef?.current?.close();
-  //       }}
-  //       style={{marginVertical: 8}}>
-  //       <Text
-  //         style={{
-  //           color: colors.black,
-  //           fontFamily: 'Poppins-Regular',
-  //           fontSize: 14,
-  //         }}>
-  //         {item.category}
-  //       </Text>
-  //       <View
-  //         style={{
-  //           borderBottomWidth: 1,
-  //           marginTop: 10,
-  //           borderBottomColor: colors.gray4,
-  //         }}
-  //       />
-  //     </TouchableOpacity>
-  //   );
-  // };
-
   const renderItemMesin = ({item, index}) => {
+    console.log(item, 'item');
     return (
       <TouchableOpacity
         onPress={() => {
           setNomorMesinID(item.id);
           setNomorMesin(item.machineId);
           if (
-            item.category.category == 'Kontrak Service' ||
-            item.category.category == 'Rental' ||
-            item.category.category == 'Garansi'
+            item?.category?.category == 'Kontrak Service' ||
+            item?.category?.category == 'Rental' ||
+            item?.category?.category == 'Garansi'
           ) {
             setHidePayment(false);
-            setMesinCategoryTitle(item.category.category);
+            setMesinCategoryTitle(item?.category?.category);
           } else {
             setHidePayment(true);
             paymentAction(token);
-            setMesinCategoryTitle(item.category.category);
+            setMesinCategoryTitle(item?.category?.category);
           }
-          modalizeMesinRef?.current?.close();
-          // setMesinCategoryTitle(item.category.category);
+          setModalMesinRef(false);
         }}
         style={{marginVertical: 8}}>
         <Text
@@ -191,7 +150,7 @@ const TambahPerbaikanScreen = ({
         onPress={() => {
           setPaymentMethodTitle(item.paymentMethod);
           setPaymentMethodID(item.paymentMethodId);
-          modalizePaymentRef?.current?.close();
+          setModalMesinRef(false);
         }}
         style={{marginVertical: 8}}>
         <Text
@@ -335,7 +294,7 @@ const TambahPerbaikanScreen = ({
           </Text>
           <TouchableOpacity
             onPress={() => {
-              modalizeMesinRef.current?.open();
+              setModalMesinRef(true);
             }}
             style={{
               borderWidth: 1,
@@ -366,9 +325,7 @@ const TambahPerbaikanScreen = ({
             Kategori Mesin
           </Text>
           <TouchableOpacity
-            onPress={() => {
-              // modalizeRef.current?.open();
-            }}
+            onPress={() => {}}
             disabled={true}
             style={{
               borderWidth: 1,
@@ -410,7 +367,7 @@ const TambahPerbaikanScreen = ({
                 marginTop: 10,
               }}
               onPress={() => {
-                modalizePaymentRef.current?.open();
+                setModalPaymentRef(true);
               }}>
               <View style={{paddingHorizontal: 10, marginTop: 15}}>
                 <Text
@@ -445,103 +402,75 @@ const TambahPerbaikanScreen = ({
         title={'Simpan'}
       />
 
-      <Modalize
-        ref={modalizeRef}
-        modalHeight={350}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih mesin category
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizeRef.current?.close();
-                  }}>
-                  <Icons name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <View style={{paddingHorizontal: 15, marginTop: 15}}>
-          {/* <FlatList data={categoryMachine} renderItem={renderItem} /> */}
-        </View>
-      </Modalize>
-      <Modalize
-        ref={modalizePaymentRef}
-        modalHeight={350}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih metode pembayaran
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizePaymentRef.current?.close();
-                  }}>
-                  <Icons name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <View style={{paddingHorizontal: 15, marginTop: 15}}>
-          <FlatList data={paymentMethod} renderItem={renderItemPayment} />
-        </View>
-      </Modalize>
+      <BottomSheet isVisible={modalMesinRef}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih mesin
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModalMesinRef(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
 
-      <Modalize
-        ref={modalizeMesinRef}
-        modalHeight={350}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih mesin
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizeMesinRef.current?.close();
-                  }}>
-                  <Icons name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <View style={{paddingHorizontal: 15, marginTop: 15}}>
-          <FlatList data={listMesin} renderItem={renderItemMesin} />
+          <ScrollView
+            style={{marginTop: 15}}
+            showsVerticalScrollIndicator={false}>
+            <FlatList data={listMesin} renderItem={renderItemMesin} />
+          </ScrollView>
         </View>
-      </Modalize>
+      </BottomSheet>
+
+      <BottomSheet isVisible={modalPaymenRef}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih metode pembayaran
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModalPaymentRef(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{marginTop: 15}}
+            showsVerticalScrollIndicator={false}>
+            <FlatList data={paymentMethod} renderItem={renderItemPayment} />
+          </ScrollView>
+        </View>
+      </BottomSheet>
     </View>
   );
 };

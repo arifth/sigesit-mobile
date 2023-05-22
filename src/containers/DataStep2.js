@@ -6,13 +6,10 @@ import {
   TouchableOpacity,
   Dimensions,
   FlatList,
-  StyleSheet,
+  ScrollView,
   PermissionsAndroid,
 } from 'react-native';
 import colors from '../styles/colors';
-import axios from 'axios';
-import {APP_ENV} from '@env';
-import {Modalize} from 'react-native-modalize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icons from 'react-native-vector-icons/Feather';
 import FormInputPrimaryComp from '../component/FormInputComp';
@@ -24,6 +21,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {connect, useSelector} from 'react-redux';
 import {categoryAction} from '../store/actions/customer/category';
 import {registerAction} from '../store/actions/customer/auth';
+import {BottomSheet} from 'react-native-elements';
 
 const DataStep2 = ({
   currenBack,
@@ -31,12 +29,11 @@ const DataStep2 = ({
   registerAction,
   categoryAction,
 }) => {
-  // modalize category
-  const modalizeRef = useRef(null);
+  const [modalRef, setModalRef] = useState(false);
   // category
   const [selectCategoryID, setSelectCategoryID] = useState('');
   const [selectCategoryName, setSelectCategoryName] = useState('');
-  const [category, setCategory] = useState([]);
+
   const [loading, setLoading] = useState(false);
   const [fullname, setFullname] = useState('');
   const [email, setEmail] = useState('');
@@ -172,7 +169,7 @@ const DataStep2 = ({
         onPress={() => {
           setSelectCategoryName(item.category);
           setSelectCategoryID(item.id);
-          modalizeRef?.current?.close();
+          setModalRef(false);
         }}
         style={{marginVertical: 8}}>
         <Text
@@ -230,7 +227,7 @@ const DataStep2 = ({
       </View>
       <TouchableOpacity
         onPress={() => {
-          modalizeRef.current?.open();
+          setModalRef(true);
         }}
         style={{alignItems: 'center', marginTop: 8}}>
         <View
@@ -348,38 +345,40 @@ const DataStep2 = ({
         </View>
       </View>
 
-      <Modalize
-        ref={modalizeRef}
-        modalHeight={500}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih Category
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizeRef.current?.close();
-                  }}>
-                  <Icons name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <View style={{paddingHorizontal: 15, marginTop: 15}}>
-          <FlatList data={categorys} renderItem={renderItem} />
+      <BottomSheet isVisible={modalRef}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih Category
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModalRef(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{marginTop: 15}}
+            showsVerticalScrollIndicator={false}>
+            <FlatList data={categorys} renderItem={renderItem} />
+          </ScrollView>
         </View>
-      </Modalize>
+      </BottomSheet>
     </View>
   );
 };

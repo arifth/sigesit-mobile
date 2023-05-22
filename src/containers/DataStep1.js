@@ -11,17 +11,14 @@ import {
 } from 'react-native';
 import FormInputPrimaryComp from '../component/FormInputComp';
 import colors from '../styles/colors';
-import axios from 'axios';
-import {APP_ENV} from '@env';
-import {Modalize} from 'react-native-modalize';
+import {BottomSheet} from 'react-native-elements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icons from 'react-native-vector-icons/Feather';
 import {connect, useSelector} from 'react-redux';
 import {areaAction} from '../store/actions/customer/area';
 
 const DataStep1 = ({currentNext, data, areaAction}) => {
-  // modalize area
-  const modalizeRef = useRef(null);
+  const [modalArea, setModalArea] = useState(false);
   //nama
   const [name, setName] = useState('');
   //email
@@ -79,7 +76,7 @@ const DataStep1 = ({currentNext, data, areaAction}) => {
         onPress={() => {
           setSelectAreaName(item.name);
           setAreaID(item.id);
-          modalizeRef?.current?.close();
+          setModalArea(false);
         }}
         style={{marginVertical: 8}}>
         <Text
@@ -149,7 +146,7 @@ const DataStep1 = ({currentNext, data, areaAction}) => {
       </View>
       <TouchableOpacity
         onPress={() => {
-          modalizeRef.current.open();
+          setModalArea(true);
         }}
         style={{alignItems: 'center', marginTop: 8}}>
         <View
@@ -206,49 +203,45 @@ const DataStep1 = ({currentNext, data, areaAction}) => {
         </TouchableOpacity>
       </View>
 
-      <Modalize
-        ref={modalizeRef}
-        modalHeight={500}
-        closeOnOverlayTap={true}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih Area
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizeRef.current?.close();
-                  }}>
-                  <Icons name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <ScrollView style={{paddingHorizontal: 15, marginTop: 15}}>
-          <FlatList data={area} renderItem={renderItem} />
-        </ScrollView>
-      </Modalize>
+      <BottomSheet isVisible={modalArea}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih Area
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModalArea(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{marginTop: 15}}
+            showsVerticalScrollIndicator={false}>
+            <FlatList data={area} renderItem={renderItem} />
+          </ScrollView>
+        </View>
+      </BottomSheet>
     </View>
   );
 };
 
 const mapStateToProps = state => {
-  // console.log(state, 'this state')
-  // return {
-  //     dataContact: state.contacts,
-  //     id: state.id
-  // }
   return state.dataArea;
 };
 

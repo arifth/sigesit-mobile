@@ -14,15 +14,14 @@ import Icon from 'react-native-vector-icons/Feather';
 import axios from 'axios';
 import {APP_ENV} from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Modalize} from 'react-native-modalize';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
 import ButtonPrimaryComp from '../../../component/ButtonPrimaryComp';
 import LoadingComp from '../../../component/LoadingComp';
 import {launchImageLibrary} from 'react-native-image-picker';
+import {BottomSheet} from 'react-native-elements';
 
 const EditProfileTeknisiScreen = ({navigation}) => {
-  // modalize area
-  const modalizeRef = useRef(null);
+  const [modalRef, setModalRef] = useState(false);
   const modalizeRefCategory = useRef(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -149,7 +148,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         onPress={() => {
           setSelectAreaName(item.name);
           setSelectAreaID(item.id);
-          modalizeRef?.current?.close();
+          setModalRef(false);
         }}
         style={{marginVertical: 8}}>
         <Text
@@ -253,9 +252,8 @@ const EditProfileTeknisiScreen = ({navigation}) => {
           </Text>
         </View>
         <TouchableOpacity
-          onPress={() => {
-            modalizeRef.current.open();
-          }}
+          onPress={() => {}}
+          disabled={true}
           style={{alignItems: 'center', marginTop: 8}}>
           <View
             style={{
@@ -287,38 +285,40 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         title={'Simpan Perubahan'}
       />
 
-      <Modalize
-        ref={modalizeRef}
-        modalHeight={300}
-        modalStyle={{backgroundColor: colors.white}}
-        handlePosition={'inside'}
-        HeaderComponent={() => {
-          return (
-            <View style={{paddingHorizontal: 15, marginTop: 28}}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={{
-                    color: colors.black,
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 14,
-                  }}>
-                  Pilih Area
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    modalizeRef.current?.close();
-                  }}>
-                  <Icon name="x" size={20} color={colors.black} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        }}>
-        <View style={{paddingHorizontal: 15, marginTop: 15}}>
-          <FlatList data={area} renderItem={renderItem} />
+      <BottomSheet isVisible={modalRef}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih Area
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModalRef(false);
+              }}>
+              <Icon name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{marginTop: 15}}
+            showsVerticalScrollIndicator={false}>
+            <FlatList data={area} renderItem={renderItem} />
+          </ScrollView>
         </View>
-      </Modalize>
+      </BottomSheet>
     </View>
   );
 };
