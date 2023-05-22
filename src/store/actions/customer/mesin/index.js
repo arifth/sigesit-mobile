@@ -126,7 +126,7 @@ export const postPerbaikanMesin = (data, token, navigation) => {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
-          // 'Content-Type': 'multipart/form-data',
+          'Content-Type': 'multipart/form-data',
         },
       })
       .then(res => {

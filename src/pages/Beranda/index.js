@@ -59,8 +59,8 @@ const BerandaScreen = ({navigation}) => {
           id: profile?.id,
           fullName: profile?.fullName,
           areaId: profile?.areaId,
-          latitude: latitude,
-          longitude: longitude,
+          latitude: region.latitude,
+          longitude: region.longitude,
         });
         // tanpa JSON Stringify
         Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
@@ -86,6 +86,7 @@ const BerandaScreen = ({navigation}) => {
       },
       {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
     );
+
     try {
       socket.emit('updateLocation', {
         id: profile?.id,
@@ -248,7 +249,7 @@ const BerandaScreen = ({navigation}) => {
             </View>
           </View>
 
-          <View style={styles.content2}>
+          {/* <View style={styles.content2}>
             <TouchableOpacity>
               <Image
                 source={require('../../assets/icons/message.png')}
@@ -263,7 +264,7 @@ const BerandaScreen = ({navigation}) => {
                 resizeMode="contain"
               />
             </TouchableOpacity>
-          </View>
+          </View> */}
         </View>
 
         {profile?.status == null ? null : (

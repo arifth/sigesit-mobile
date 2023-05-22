@@ -257,6 +257,8 @@ const HistoryMesin = ({serviceRecordMesinAction, route}) => {
             );
           }}
         />
+
+        <View style={{height: 30}} />
       </View>
     </View>
   );

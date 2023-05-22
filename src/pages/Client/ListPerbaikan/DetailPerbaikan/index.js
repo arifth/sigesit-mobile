@@ -285,7 +285,8 @@ const DetailPerbaikan = ({route, navigation, detailPerbaikanAction}) => {
         </View>
       </ScrollView>
 
-      {detail_service?.rating == null ? (
+      {detail_service?.rating == null &&
+      detail_service?.status?.status?.id === 6 ? (
         <ButtonPrimaryComp
           title={'Berikan Penilaian'}
           onPress={() => {

@@ -120,7 +120,7 @@ const CheckinScreen = ({navigation}) => {
       categoryId: 1,
       checkInTime: moment().format('YYYY-MM-DD HH:mm:ss Z'),
     };
-    console.log(data, 'data');
+
     axios
       .post(`${APP_ENV}/v1/attendance/in`, data, {
         headers: {
