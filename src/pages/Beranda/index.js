@@ -174,7 +174,7 @@ const BerandaScreen = ({navigation}) => {
         onPress={() => {
           // navigation.navigate('Checkin');
           if (item.desc == 'Profile') {
-            navigation.navigate('Profile');
+            navigation.navigate('Profile', socket);
           } else if (item.desc == 'Absensi') {
             navigation.navigate('Checkin');
           } else if (item.desc == 'Task') {

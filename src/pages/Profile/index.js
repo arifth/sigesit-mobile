@@ -12,11 +12,18 @@ import colors from '../../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import {APP_ENV} from '@env';
-import {connect, useSelector} from 'react-redux';
+import {connect, useSelector, useDispatch} from 'react-redux';
 import {logoutAction} from '../../store/actions/customer/auth';
 import {useIsFocused} from '@react-navigation/native';
+import {
+  disconnectFromSocket,
+  connectToSocket,
+} from '../../store/actions/socket';
+import io from 'socket.io-client';
 
-const ProfileScreen = ({navigation, logoutAction}) => {
+const ProfileScreen = ({navigation, logoutAction, route}) => {
+  console.log(route.params, 'params');
+  let socket = route.params;
   const [token, setToken] = useState(null);
   const [profile, setProfile] = useState('');
   const isFocused = useIsFocused();
@@ -55,7 +62,15 @@ const ProfileScreen = ({navigation, logoutAction}) => {
       });
   };
 
+  const disconnectSocket = () => {
+    console.log('Disconnecting socket...');
+    if (socket) socket.disconnect();
+    console.log('Disconnecting socket...?');
+  };
+
   const goLogout = async () => {
+    // tutup socket saat keluar dari komponen
+    disconnectSocket();
     logoutAction(navigation);
   };
 
