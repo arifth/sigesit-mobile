@@ -26,7 +26,7 @@ const BerandaScreen = ({navigation}) => {
   const [profile, setProfile] = useState('');
   const isFocused = useIsFocused();
   const socket = useSelector(state => state.socket);
-  console.log(socket);
+  // console.log(socket);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
 
@@ -174,7 +174,7 @@ const BerandaScreen = ({navigation}) => {
         onPress={() => {
           // navigation.navigate('Checkin');
           if (item.desc == 'Profile') {
-            navigation.navigate('Profile', socket);
+            navigation.navigate('Profile');
           } else if (item.desc == 'Absensi') {
             navigation.navigate('Checkin');
           } else if (item.desc == 'Task') {

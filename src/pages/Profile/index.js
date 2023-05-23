@@ -22,11 +22,12 @@ import {
 import io from 'socket.io-client';
 
 const ProfileScreen = ({navigation, logoutAction, route}) => {
-  console.log(route.params, 'params');
-  let socket = route.params;
+  // console.log(route.params, 'params');
+  let socket;
   const [token, setToken] = useState(null);
   const [profile, setProfile] = useState('');
   const isFocused = useIsFocused();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     // get data login
@@ -42,7 +43,14 @@ const ProfileScreen = ({navigation, logoutAction, route}) => {
         ////console.log(e)
       }
     }
+    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
+      path: '/live-tracking/v1',
+    });
+    dispatch(connectToSocket(socket));
     getDataLogin();
+    return () => {
+      if (socket) socket.disconnect();
+    };
   }, [isFocused]);
 
   // user
@@ -62,15 +70,11 @@ const ProfileScreen = ({navigation, logoutAction, route}) => {
       });
   };
 
-  const disconnectSocket = () => {
-    console.log('Disconnecting socket...');
-    if (socket) socket.disconnect();
-    console.log('Disconnecting socket...?');
-  };
+  // const disconnectSocket = () => {
+  //   // socket
+  // };
 
   const goLogout = async () => {
-    // tutup socket saat keluar dari komponen
-    disconnectSocket();
     logoutAction(navigation);
   };
 
