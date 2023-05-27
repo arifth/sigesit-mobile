@@ -163,6 +163,7 @@ export const logoutAction = navigation => {
         loading: false,
       });
       await AsyncStorage.removeItem('user_token');
+      await AsyncStorage.removeItem('role');
       navigation.reset({
         index: 0,
         routes: [{name: 'Login'}],

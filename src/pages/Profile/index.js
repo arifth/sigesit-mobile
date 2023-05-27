@@ -70,10 +70,6 @@ const ProfileScreen = ({navigation, logoutAction, route}) => {
       });
   };
 
-  // const disconnectSocket = () => {
-  //   // socket
-  // };
-
   const goLogout = async () => {
     logoutAction(navigation);
   };

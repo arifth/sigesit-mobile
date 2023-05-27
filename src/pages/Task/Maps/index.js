@@ -19,7 +19,7 @@ import MapViewDirections from 'react-native-maps-directions';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {connect, useSelector} from 'react-redux';
+import {connect, useSelector,useDispatch} from 'react-redux';
 import {checkinTaskAction} from '../../../store/actions/teknisi/task';
 import {RFValue} from 'react-native-responsive-fontsize';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
@@ -29,6 +29,7 @@ import Permissions from 'react-native-permissions';
 import LoadingComp from '../../../component/LoadingComp';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import io from 'socket.io-client';
+import { connectToSocket } from '../../../store/actions/socket';
 
 const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   console.log(route);
@@ -43,12 +44,6 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   // state modal change number
   const [modalVisible, setModalVisible] = useState(false);
   const [customerID, setCustomerID] = useState('');
-  // const [state, setState] = useState({
-  //   latitude: 0,
-  //   longitude: 0,
-  //   latitudeDelta: 0.0092,
-  //   longitudeDelta: 0.0081,
-  // });
   const [state, setState] = useState({
     markerPosition: {
       latitude: route?.params?.technician.lat,
@@ -57,6 +52,8 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       longitudeDelta: 0.05,
     },
   });
+  const dispatch = useDispatch();
+  let socket;
 
   useEffect(() => {
     // get data login
@@ -68,6 +65,10 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
         console.log(e);
       }
     }
+    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
+      path: '/live-tracking/v1',
+    });
+    dispatch(connectToSocket(socket));
     getDataLogin();
     getLocation();
     handleUserLocation();
@@ -77,18 +78,17 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
         longitude: +route?.params?.technician.lng,
       },
     });
+    return () => {
+      if (socket) socket.disconnect();
+    };
   }, []);
   // on succsess
   const onSuccess = e => {
-    console.log(e, 'e');
     setCustomerID(e.data);
     setModalVisible(false);
   };
 
-  const origin = {
-    latitude: route?.params?.technician.lat,
-    longitude: route?.params?.technician.lng,
-  };
+
   const GOOGLE_MAPS_APIKEY = 'AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30';
   const coordinates = [
     {

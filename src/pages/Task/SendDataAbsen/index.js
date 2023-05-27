@@ -13,10 +13,12 @@ import FormInputPrimaryComp from '../../../component/FormInputComp';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {RFValue} from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {connect, useSelector} from 'react-redux';
+import {connect, useSelector,useDispatch} from 'react-redux';
 import {reportTaskAction} from '../../../store/actions/teknisi/task';
 import Icons from 'react-native-vector-icons/Feather';
 import LoadingComp from '../../../component/LoadingComp';
+import io from 'socket.io-client';
+import { connectToSocket } from '../../../store/actions/socket';
 
 const SendDataAbsenScreen = ({navigation, route, reportTaskAction}) => {
   const [sparePart, setSparePart] = useState('');
@@ -25,6 +27,8 @@ const SendDataAbsenScreen = ({navigation, route, reportTaskAction}) => {
   const [imageReport, setImageReport] = useState([]);
   const [token, setToken] = useState(null);
   const loading = useSelector(state => state.dataTask.loading);
+  const dispatch = useDispatch();
+  let socket;
 
   useEffect(() => {
     // get data login
@@ -36,7 +40,14 @@ const SendDataAbsenScreen = ({navigation, route, reportTaskAction}) => {
         ////console.log(e)
       }
     }
+    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
+      path: '/live-tracking/v1',
+    });
+    dispatch(connectToSocket(socket));
     getDataLogin();
+    return () => {
+      if (socket) socket.disconnect();
+    };
   }, []);
 
   const chooseFile = () => {

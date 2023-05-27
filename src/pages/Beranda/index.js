@@ -79,11 +79,13 @@ const BerandaScreen = ({navigation}) => {
       },
       {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
     );
-
+    
     updateSocket()
+    
   }, [isFocused]);
 
   const updateSocket = () => {
+    if(!socket) return;
     let position = {
       id: profile?.id,
       fullName: profile?.fullName,

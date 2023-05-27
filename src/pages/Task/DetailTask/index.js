@@ -12,11 +12,13 @@ import {
 } from 'react-native';
 import colors from '../../../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {connect, useSelector} from 'react-redux';
+import {connect, useSelector,useDispatch} from 'react-redux';
 import {startTaskAction} from '../../../store/actions/teknisi/task';
 import moment from 'moment';
 import Icons from 'react-native-vector-icons/AntDesign';
 import LoadingComp from '../../../component/LoadingComp';
+import io from 'socket.io-client';
+import { connectToSocket } from '../../../store/actions/socket';
 
 const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
   console.log(route,'route');
@@ -24,6 +26,8 @@ const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [bannerTask, setBannerTask] = useState('');
   const loading = useSelector(state => state.dataTask.loading);
+  const dispatch = useDispatch();
+  let socket;
 
   useEffect(() => {
     // get data login
@@ -35,7 +39,14 @@ const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
         ////console.log(e)
       }
     }
+    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
+      path: '/live-tracking/v1',
+    });
+    dispatch(connectToSocket(socket));
     getDataLogin();
+    return () => {
+      if (socket) socket.disconnect();
+    };
   }, []);
 
   const handleStarTask = () => {

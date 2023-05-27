@@ -1,6 +1,6 @@
 // library
 import React, {useState, useEffect} from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import {Alert, Text, TouchableOpacity, View} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Icons from 'react-native-vector-icons/Feather';
@@ -46,7 +46,7 @@ import io from 'socket.io-client';
 // stack navigation
 const Stack = createNativeStackNavigator();
 
-const AppNavigation = () => {
+const AppNavigation = ({navigation}) => {
   // state loading
   const [loading, setLoading] = useState(true);
 
@@ -64,7 +64,9 @@ const AppNavigation = () => {
       const role = await AsyncStorage.getItem('role');
       setToken(token);
       setRole(role);
-      if (role == null) {
+      console.log(token);
+      console.log(role);
+      if (role == null && token == null) {
         setInitialRoute('Login');
       } else if (role == 'customer') {
         setInitialRoute('Client');
@@ -73,13 +75,12 @@ const AppNavigation = () => {
       }
     }
     getToken();
-
+    checkAuth();
     // socket
     const newSocket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
       path: '/live-tracking/v1',
     });
     dispatch(connectToSocket(newSocket));
-    console.log(newSocket);
     setTimeout(() => {
       setLoading(!loading);
     }, 4000);
@@ -88,6 +89,33 @@ const AppNavigation = () => {
       newSocket.close();
     };
   }, []);
+
+  const checkAuth = () => {
+    axios
+      .get(`${APP_ENV}/v1/check-auth`, {
+        headers: {
+          Authorization: 'Bearer ' + token,
+          Accept: 'application/json',
+        },
+      })
+      .then(res => {
+        console.log(res);
+      })
+      .catch(async err => {
+        Alert.alert('Error', err.response.data.message, [
+          {
+            text: 'ok',
+            onPress: navigation.navigate('Login'),
+          },
+        ]);
+        await AsyncStorage.removeItem('user_token');
+        await AsyncStorage.removeItem('role');
+        navigation.reset({
+          index: 0,
+          routes: [{name: 'Login'}],
+        });
+      });
+  };
 
   if (loading) {
     return <Splashscreen />;
