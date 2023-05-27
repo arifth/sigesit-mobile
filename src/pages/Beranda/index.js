@@ -26,7 +26,7 @@ const BerandaScreen = ({navigation}) => {
   const [profile, setProfile] = useState('');
   const isFocused = useIsFocused();
   const socket = useSelector(state => state.socket);
-  // console.log(socket);
+  console.log(socket);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
 
@@ -55,13 +55,6 @@ const BerandaScreen = ({navigation}) => {
         };
         setLatitude(region.latitude);
         setLongitude(region.longitude);
-        socket.emit('updateLocation', {
-          id: profile?.id,
-          fullName: profile?.fullName,
-          areaId: profile?.areaId,
-          latitude: region.latitude,
-          longitude: region.longitude,
-        });
         // tanpa JSON Stringify
         Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
         Geocoder.from({
@@ -87,19 +80,25 @@ const BerandaScreen = ({navigation}) => {
       {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
     );
 
-    try {
-      socket.emit('updateLocation', {
-        id: profile?.id,
-        fullName: profile?.fullName,
-        areaId: profile?.areaId,
-        latitude: latitude,
-        longitude: longitude,
-      });
-      console.log('connection');
-    } catch (error) {
-      console.log(error, 'error');
-    }
+    updateSocket()
   }, [isFocused]);
+
+  const updateSocket = () => {
+    let position = {
+      id: profile?.id,
+      fullName: profile?.fullName,
+      areaId: profile?.areaId,
+      latitude: latitude,
+      longitude: longitude,
+    }
+    const promise = new Promise((resolve, reject) => {
+      socket.emit("updateLocation", position, function (response) {
+        console.log(response,'response');
+        resolve(response)
+      });
+    })
+    return promise;
+  }
 
   const getLocation = async () => {
     try {

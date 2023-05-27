@@ -123,7 +123,7 @@ const SendDataAbsenScreen = ({navigation, route, reportTaskAction}) => {
               fontFamily: 'Poppins-Regular',
               fontSize: 14,
             }}>
-            {route?.params?.customer?.phone}
+            {route?.params?.customer?.phone === null ? "-" : route?.params?.customer?.phone}
           </Text>
         </View>
       </View>

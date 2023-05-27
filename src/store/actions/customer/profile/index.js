@@ -58,6 +58,7 @@ export const updateProfileAction = (data, token, navigation) => {
         navigation.goBack();
       })
       .catch(err => {
+        console.log(err,'error');
         Alert.alert('Peringatan', err.response.data.message);
         dispatch({
           type: UPDATE_PROFILE_ERROR,

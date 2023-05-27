@@ -22,6 +22,7 @@ export const getPerformance = token => {
         });
       })
       .catch(err => {
+        console.log(err,'error');
         Alert.alert('Peringatan', err.response.data.message);
         dispatch({
           type: GET_PERFORMANCE_ERROR,

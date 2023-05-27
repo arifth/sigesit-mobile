@@ -10,16 +10,20 @@ import {
 } from 'react-native';
 import colors from '../../styles/colors';
 import {taskAction} from '../../store/actions/teknisi/task';
-import {useSelector, connect} from 'react-redux';
+import {useSelector, connect,useDispatch} from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {useIsFocused} from '@react-navigation/native';
 import {TextMask} from 'react-native-masked-text';
+import { connectToSocket } from '../../store/actions/socket';
+import io from 'socket.io-client';
 
 const TaskScreen = ({navigation, taskAction}) => {
   const [token, setToken] = useState(null);
   const tasks = useSelector(state => state.dataTask.task);
   const isFocused = useIsFocused();
+  const dispatch = useDispatch();
+  let socket;
 
   useEffect(() => {
     // get data login
@@ -34,7 +38,14 @@ const TaskScreen = ({navigation, taskAction}) => {
         ////console.log(e)
       }
     }
+    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
+      path: '/live-tracking/v1',
+    });
+    dispatch(connectToSocket(socket));
     getDataLogin();
+    return () => {
+      if (socket) socket.disconnect();
+    };
   }, [isFocused]);
 
   const handleTask = token => {

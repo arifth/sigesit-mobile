@@ -19,6 +19,7 @@ import Icons from 'react-native-vector-icons/AntDesign';
 import LoadingComp from '../../../component/LoadingComp';
 
 const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
+  console.log(route,'route');
   const [token, setToken] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [bannerTask, setBannerTask] = useState('');
@@ -106,7 +107,7 @@ const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
               fontFamily: 'Poppins-Regular',
               fontSize: 14,
             }}>
-            {route?.params?.customer?.phone}
+            {route?.params?.customer?.phone === null ? "-" : route?.params?.customer?.phone}
           </Text>
           <Text
             style={{
