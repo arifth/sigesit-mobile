@@ -95,7 +95,7 @@ const BerandaScreen = ({navigation}) => {
     }
     const promise = new Promise((resolve, reject) => {
       socket.emit("updateLocation", position, function (response) {
-        console.log(response,'response');
+        console.log(response,'s');
         resolve(response)
       });
     })
