@@ -40,7 +40,7 @@ const ProfileScreen = ({navigation, logoutAction, route}) => {
           getUser(token);
         }
       } catch (e) {
-        ////console.log(e)
+        //console.log(e)
       }
     }
     socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
