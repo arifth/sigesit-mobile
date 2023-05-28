@@ -11,9 +11,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
-import Geocoder from 'react-native-geocoding';
-import Permissions from 'react-native-permissions';
+import {BottomSheet} from 'react-native-elements';
 import MapViewDirections from 'react-native-maps-directions';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import Icons from 'react-native-vector-icons/Feather';
@@ -24,9 +22,8 @@ import io from 'socket.io-client';
 const TrackingScreen = ({navigation, route}) => {
   console.log(route);
   let mapRef = useRef(null);
-  let mapRefCurrent = useRef(null);
   const [locations, setLocations] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [modal, setModal] = useState(false);
   const [latitude, setLatitude] = useState(
     Number(route?.params?.customer?.lat),
   );
@@ -289,9 +286,7 @@ const TrackingScreen = ({navigation, route}) => {
             <View style={{flexDirection: 'row', marginTop: 8}}>
               <TouchableOpacity
                 onPress={() => {
-                  Linking.openURL(
-                    `whatsapp://send?text=hello ka,apakah saya terhubung dengan ${route?.params?.technician?.fullName}&phone=${route?.params?.technician?.phone}`,
-                  );
+                  setModal(!modal);
                 }}
                 style={{
                   borderWidth: 1,
@@ -316,6 +311,91 @@ const TrackingScreen = ({navigation, route}) => {
           </View>
         </View>
       </View>
+
+      <BottomSheet isVisible={modal}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModal(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(`tel:${route?.params?.technician?.phone}`)
+            }}
+            style={{
+              marginTop: 10,
+              borderWidth: 1,
+              borderColor: colors.primary,
+              borderRadius: 10,
+            }}>
+            <View
+              style={{paddingHorizontal: 10, marginTop: 10, marginBottom: 10}}>
+              <View style={{flexDirection: 'row'}}>
+                <Icons name="phone-call" size={20} color={colors.primary} />
+                <Text
+                  style={{
+                    color: colors.primary,
+                    marginLeft: 15,
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: RFValue(14),
+                  }}>
+                  Phone
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(
+                `whatsapp://send?text=hello ka,apakah saya terhubung dengan ${route?.params?.technician?.fullName}&phone=${route?.params?.technician?.phone}`,
+              );
+            }}
+            style={{
+              marginTop: 10,
+              borderWidth: 1,
+              borderColor: colors.primary,
+              borderRadius: 10,
+            }}>
+            <View
+              style={{paddingHorizontal: 10, marginTop: 10, marginBottom: 10}}>
+              <View style={{flexDirection: 'row'}}>
+                <Icons name="phone-call" size={20} color={colors.primary} />
+                <Text
+                  style={{
+                    color: colors.primary,
+                    marginLeft: 15,
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: RFValue(14),
+                  }}>
+                  Whatsapp
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </BottomSheet>
     </View>
   );
 };

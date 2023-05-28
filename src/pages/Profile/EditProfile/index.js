@@ -26,6 +26,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fullname, setFullName] = useState('');
+  const [phone,setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const [file, setFile] = useState('');
@@ -74,6 +75,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         setFile(res?.data?.data?.image);
         setLatitude(res?.data?.data?.area?.lat);
         setLongitude(res?.data?.data?.area?.lng);
+        setPhone(res.data.data.phone);
       })
       .catch(err => {
         Alert.alert(err.response.data.message, 'error');
@@ -115,6 +117,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
     formBody.append('email', email);
     formBody.append('address', address);
     formBody.append('areaId', selectAreaID);
+    formBody.append('phone',phone);
     formBody.append('categoryId', selectCategoryID);
     formBody.append('latitude', latiude);
     formBody.append('longitude', longitude);
@@ -216,6 +219,18 @@ const EditProfileTeknisiScreen = ({navigation}) => {
             onChangeText={val => {
               setFullName(val);
             }}
+          />
+        </View>
+
+        <View>
+          <FormInputPrimaryComp
+            title={'Phone'}
+            placeholder={'Masukan phone anda'}
+            value={phone}
+            onChangeText={val => {
+              setPhone(val);
+            }}
+            keyboardType="number-pad"
           />
         </View>
 

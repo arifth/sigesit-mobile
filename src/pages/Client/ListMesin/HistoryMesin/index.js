@@ -161,6 +161,54 @@ const HistoryMesin = ({serviceRecordMesinAction, route}) => {
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: RFValue(12),
               }}>
+              Counter Mesin Sebelum Perbaikan
+            </Text>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: RFValue(12),
+              }}>
+              {item?.startCounter == null ? '-' : item?.startCounter}
+            </Text>
+          </View>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 5,
+            }}>
+            <Text
+              style={{
+                color: colors.placeholder,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: RFValue(12),
+              }}>
+              Counter Mesin Selesai Perbaikan
+            </Text>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: RFValue(12),
+              }}>
+              {item?.lastCounter == null ? '-' : item?.lastCounter}
+            </Text>
+          </View>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 5,
+            }}>
+            <Text
+              style={{
+                color: colors.placeholder,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: RFValue(12),
+              }}>
               Metode Pembayaran
             </Text>
             <Text

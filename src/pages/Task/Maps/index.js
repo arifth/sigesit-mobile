@@ -19,7 +19,7 @@ import MapViewDirections from 'react-native-maps-directions';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {connect, useSelector,useDispatch} from 'react-redux';
+import {connect, useSelector, useDispatch} from 'react-redux';
 import {checkinTaskAction} from '../../../store/actions/teknisi/task';
 import {RFValue} from 'react-native-responsive-fontsize';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
@@ -29,17 +29,21 @@ import Permissions from 'react-native-permissions';
 import LoadingComp from '../../../component/LoadingComp';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import io from 'socket.io-client';
-import { connectToSocket } from '../../../store/actions/socket';
+import {connectToSocket} from '../../../store/actions/socket';
+import axios from 'axios';
+import {APP_ENV} from '@env';
+import {BottomSheet} from 'react-native-elements';
 
 const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   console.log(route);
-  let mapRef = useRef(null);
   const mapRefCurrent = useRef(null);
   const [token, setToken] = useState(null);
   const [startCounter, setStartCounter] = useState('');
   const [loading, setLoading] = useState(false);
   const [latitude, setLatitude] = useState(0);
   const [longitude, setLongitude] = useState(0);
+  const [latitudeUser, setLatitudeUser] = useState('');
+  const [longitudeUser, setLongitudeUser] = useState('');
   const loadings = useSelector(state => state.dataTask.loading);
   // state modal change number
   const [modalVisible, setModalVisible] = useState(false);
@@ -52,8 +56,9 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       longitudeDelta: 0.05,
     },
   });
-  const dispatch = useDispatch();
-  let socket;
+  const [profile, setProfile] = useState('');
+  const socket = useSelector(state => state.socket);
+  const [modal, setModal] = useState(false);
 
   useEffect(() => {
     // get data login
@@ -61,14 +66,11 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       try {
         const token = await AsyncStorage.getItem('user_token');
         setToken(token);
+        getUser(token);
       } catch (e) {
         console.log(e);
       }
     }
-    socket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
-      path: '/live-tracking/v1',
-    });
-    dispatch(connectToSocket(socket));
     getDataLogin();
     getLocation();
     handleUserLocation();
@@ -78,16 +80,50 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
         longitude: +route?.params?.technician.lng,
       },
     });
-    return () => {
-      if (socket) socket.disconnect();
-    };
+
+    Geolocation.getCurrentPosition(
+      async position => {
+        const region = {
+          latitude: parseFloat(position.coords.latitude),
+          longitude: parseFloat(position.coords.longitude),
+          latitudeDelta: 0.0092,
+          longitudeDelta: 0.0081,
+        };
+        setLatitude(region.latitude);
+        setLongitude(region.longitude);
+        setLatitudeUser(region.latitude);
+        setLongitudeUser(region.longitude);
+        // tanpa JSON Stringify
+        Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+        Geocoder.from({
+          latitude: parseFloat(position.coords.latitude),
+          longitude: parseFloat(position.coords.longitude),
+        })
+          .then(addressJson => {
+            //console.log(addressJson, 'addre json');
+            const _location = addressJson.results[0].formatted_address;
+            //console.log(_location);
+          })
+          .catch(error => {
+            // console.log('err geo', error)
+          });
+        setTimeout(() => {
+          // this.map.animateToRegion(region);
+          mapRefCurrent.current?.animateToRegion(region);
+        }, 10);
+      },
+      error => {
+        //console.log(error, 'error nih guys');
+      },
+      {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
+    );
+    updateSocket();
   }, []);
   // on succsess
   const onSuccess = e => {
     setCustomerID(e.data);
     setModalVisible(false);
   };
-
 
   const GOOGLE_MAPS_APIKEY = 'AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30';
   const coordinates = [
@@ -100,6 +136,43 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       longitude: Number(route?.params?.customer?.lng),
     },
   ];
+
+  // user
+  const getUser = token => {
+    axios
+      .get(`${APP_ENV}/v1/user/`, {
+        headers: {
+          Authorization: 'Bearer ' + token,
+          Accept: 'application/json',
+        },
+      })
+      .then(res => {
+        //console.log(res);
+        setProfile(res.data.data);
+      })
+      .catch(err => {
+        // Alert.alert('Error', err.response.data.message);
+        console.log(err);
+      });
+  };
+
+  const updateSocket = () => {
+    if (!socket) return;
+    let position = {
+      id: profile?.id,
+      fullName: profile?.fullName,
+      areaId: profile?.areaId,
+      latitude: latitudeUser,
+      longitude: longitudeUser,
+    };
+    const promise = new Promise((resolve, reject) => {
+      socket.emit('updateLocation', position, function (response) {
+        console.log(response, 's');
+        resolve(response);
+      });
+    });
+    return promise;
+  };
 
   const handleCheckinOnCustomer = () => {
     let dataCheckinOnCustomer = {
@@ -408,9 +481,7 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
             <View style={{flexDirection: 'row'}}>
               <TouchableOpacity
                 onPress={() => {
-                  Linking.openURL(
-                    `whatsapp://send?text=hello ka,apakah saya terhubung dengan ${route?.params?.customer?.fullName}&phone=${route?.params?.customer?.phone}`,
-                  );
+                  setModal(!modal);
                 }}
                 style={{
                   borderWidth: 1,
@@ -523,6 +594,91 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
           </View>
         </View>
       </View>
+
+      <BottomSheet isVisible={modal}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}>
+          {/* header */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <Text
+              style={{
+                color: colors.black,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 14,
+              }}>
+              Pilih
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setModal(false);
+              }}>
+              <Icons name="x" size={20} color={colors.black} />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(`tel:${route?.params?.customer?.phone}`)
+            }}
+            style={{
+              marginTop: 10,
+              borderWidth: 1,
+              borderColor: colors.primary,
+              borderRadius: 10,
+            }}>
+            <View
+              style={{paddingHorizontal: 10, marginTop: 10, marginBottom: 10}}>
+              <View style={{flexDirection: 'row'}}>
+                <Icons name="phone-call" size={20} color={colors.primary} />
+                <Text
+                  style={{
+                    color: colors.primary,
+                    marginLeft: 15,
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: RFValue(14),
+                  }}>
+                  Phone
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(
+                `whatsapp://send?text=hello ka,apakah saya terhubung dengan ${route?.params?.customer?.fullName}&phone=${route?.params?.customer?.phone}`,
+              );
+            }}
+            style={{
+              marginTop: 10,
+              borderWidth: 1,
+              borderColor: colors.primary,
+              borderRadius: 10,
+            }}>
+            <View
+              style={{paddingHorizontal: 10, marginTop: 10, marginBottom: 10}}>
+              <View style={{flexDirection: 'row'}}>
+                <Icons name="phone-call" size={20} color={colors.primary} />
+                <Text
+                  style={{
+                    color: colors.primary,
+                    marginLeft: 15,
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: RFValue(14),
+                  }}>
+                  Whatsapp
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </BottomSheet>
 
       <Modal visible={modalVisible}>
         {/* header */}

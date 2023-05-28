@@ -207,7 +207,7 @@ const TambahPerbaikanScreen = ({
                 fontSize: RFValue(12),
                 color: colors.black,
               }}>
-              Foto Mesin (Maks 3 Foto)
+              Foto Kerusakan Mesin (Maks 3 Foto)
             </Text>
           </View>
           <View style={{flexDirection: 'row'}}>
@@ -387,7 +387,7 @@ const TambahPerbaikanScreen = ({
 
         <FormInputPrimaryComp
           placeholder={'masukan deskripsi kerusakan anda'}
-          title={'Deskripsi Kerusakan'}
+          title={'Deskripsi Kerusakan (tuliskan detail kerusakan mesin) '}
           value={keterangan}
           onChangeText={value => {
             setKeterangan(value);

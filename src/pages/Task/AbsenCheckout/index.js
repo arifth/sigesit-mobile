@@ -15,6 +15,7 @@ import moment from 'moment';
 import {checkoutTaskAction} from '../../../store/actions/teknisi/task';
 import LoadingComp from '../../../component/LoadingComp';
 import { connectToSocket } from '../../../store/actions/socket';
+import io from 'socket.io-client';
 
 const AbsenCheckoutScreen = ({navigation, route, checkoutTaskAction}) => {
   const [token, setToken] = useState(null);

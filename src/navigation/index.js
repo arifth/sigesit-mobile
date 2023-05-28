@@ -229,7 +229,11 @@ const MainStackNavigation = props => {
         name="DetailTask"
         component={DetailTaskScreen}
         options={{
-          headerShown: false,
+          headerStyle: {
+            backgroundColor: colors.primary,
+          },
+          headerTintColor: '#fff',
+          title: 'Detail Task',
         }}
       />
       <Stack.Screen
