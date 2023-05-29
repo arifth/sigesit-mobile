@@ -26,10 +26,10 @@ const EditProfileTeknisiScreen = ({navigation}) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fullname, setFullName] = useState('');
-  const [phone,setPhone] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
-  const [file, setFile] = useState('');
+  const [file, setFile] = useState(null);
   const [area, setArea] = useState([]);
   const [latiude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
@@ -70,7 +70,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         setEmail(res?.data?.data?.email);
         setAddress(res?.data?.data?.address);
         setSelectAreaID(res?.data?.data?.area?.id);
-        setSelectCategoryID(res?.data?.data?.categoryId);
+        // setSelectCategoryID(res?.data?.data?.categoryId);
         setSelectAreaName(res?.data?.data?.area?.name);
         setFile(res?.data?.data?.image);
         setLatitude(res?.data?.data?.area?.lat);
@@ -96,42 +96,40 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         //('User cancelled camera picker');
         return;
       } else if (response.errorCode == 'camera_unavailable') {
-        alert('Camera not available on device');
+        // alert('Camera not available on device');
         return;
       } else if (response.errorCode == 'permission') {
-        alert('Permission not satisfied');
+        // alert('Permission not satisfied');
         return;
       } else if (response.errorCode == 'others') {
-        alert(response.errorMessage);
+        // alert(response.errorMessage);
         return;
       }
       setFile(response.assets[0]?.uri);
+      console.log(response.assets[0].uri)
     });
   };
 
   const updateProfile = () => {
     setLoading(true);
-    const formBody = new FormData();
-
-    formBody.append('fullName', fullname);
-    formBody.append('email', email);
-    formBody.append('address', address);
-    formBody.append('areaId', selectAreaID);
-    formBody.append('phone',phone);
-    formBody.append('categoryId', selectCategoryID);
-    formBody.append('latitude', latiude);
-    formBody.append('longitude', longitude);
-    formBody.append('profilPict', {
-      uri: file,
-      name: 'image.jpg',
-      type: 'image/jpg',
-    });
-    axios
-      .post(`${APP_ENV}/v1/user`, formBody, {
+    if(file == null) {
+      
+      let data = {
+        fullName: fullname,
+        email:email,
+        address:address,
+        areaId: selectAreaID.toString(),
+        phone: phone,
+        categoryId: selectCategoryID,
+        latitude: latiude.toString(),
+        longitude: longitude.toString()
+      }
+      axios
+      .post(`${APP_ENV}/v1/user`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
-          'Content-Type': 'multipart/form-data',
+          // 'Content-Type': 'multipart/form-data',
         },
       })
       .then(res => {
@@ -139,10 +137,46 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         navigation.goBack();
       })
       .catch(err => {
-        console.log(err.response);
+        console.log(err);
         setLoading(false);
         Alert.alert('Peringatan', err.response.data.message);
       });
+    } else {
+      const formBody = new FormData();
+  
+      formBody.append('fullName', fullname);
+      formBody.append('email', email);
+      formBody.append('address', address);
+      formBody.append('areaId', selectAreaID);
+      formBody.append('phone', phone);
+      formBody.append('categoryId', 1);
+      formBody.append('latitude', latiude);
+      formBody.append('longitude', longitude);
+      formBody.append('profilPict', {
+        uri: file,
+        name: 'image.jpg',
+        type: 'image/jpg',
+      });
+      console.log(formBody,'formdBody');
+      axios
+        .post(`${APP_ENV}/v1/user`, formBody, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: 'Bearer ' + token,
+            // 'Content-Type': 'multipart/form-data',
+          },
+        })
+        .then(res => {
+          setLoading(false);
+          navigation.goBack();
+        })
+        .catch(err => {
+          console.log(err);
+          setLoading(false);
+          Alert.alert('Peringatan', err.response.data.message);
+        });
+    }
+   
   };
 
   const renderItem = ({item, index}) => {
@@ -184,22 +218,15 @@ const EditProfileTeknisiScreen = ({navigation}) => {
             marginTop: Dimensions.get('screen').height * 0.06,
           }}>
           <View>
-            {file == null ? (
-              <Image
-                source={require('../../../assets/icons/default.png')}
-                style={{width: 120, height: 120}}
-              />
-            ) : (
-              <Image
-                source={
-                  file == null
-                    ? require('../../../assets/icons/default.png')
-                    : {uri: file}
-                }
-                style={{width: 110, height: 110}}
-                borderRadius={110}
-              />
-            )}
+            <Image
+              source={
+                file === null
+                  ? require('../../../assets/images/profile.png')
+                  : {uri: file}
+              }
+              style={{width: 110, height: 110}}
+              borderRadius={110}
+            />
 
             <TouchableOpacity
               onPress={() => {

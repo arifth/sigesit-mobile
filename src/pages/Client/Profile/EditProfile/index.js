@@ -60,6 +60,7 @@ const EditProfileScreen = ({
   const [image, setImage] = useState(
     useSelector(state => state?.dataProfile?.profile?.image),
   );
+  console.log(image,'img');
   const [latiude, setLatitude] = useState(
     useSelector(state => state?.dataProfile?.profile?.area?.lat),
   );
@@ -95,13 +96,13 @@ const EditProfileScreen = ({
         //('User cancelled camera picker');
         return;
       } else if (response.errorCode == 'camera_unavailable') {
-        alert('Camera not available on device');
+        // alert('Camera not available on device');
         return;
       } else if (response.errorCode == 'permission') {
-        alert('Permission not satisfied');
+        // alert('Permission not satisfied');
         return;
       } else if (response.errorCode == 'others') {
-        alert(response.errorMessage);
+        // alert(response.errorMessage);
         return;
       }
       setImage(response.assets[0]?.uri);
@@ -109,22 +110,36 @@ const EditProfileScreen = ({
   };
 
   const updateProfile = () => {
-    setLoading(true);
-    let bodyData = new FormData();
-    bodyData.append('fullName', fullname);
-    bodyData.append('email', email);
-    bodyData.append('phone', phone == null ? '' : phone);
-    bodyData.append('address', address);
-    bodyData.append('areaId', selectAreaID);
-    bodyData.append('categoryId', selectCategoryID);
-    bodyData.append('latitude', latiude);
-    bodyData.append('longitude', longitude);
-    bodyData.append('profilPict', {
-      uri: image,
-      name: 'image.jpg',
-      type: 'image/jpg',
-    });
-    updateProfileAction(bodyData, token, navigation);
+    // setLoading(true);
+    if(image == null) {
+      let data = {
+        fullName: fullname,
+        email: email,
+        phone: phone == null ? '' : phone,
+        address: address,
+        areaId: selectAreaID,
+        categoryId: selectCategoryID,
+        latiude: latiude,
+        longitude: longitude,
+      }
+      updateProfileAction(data, token, navigation);
+    } else {
+      let bodyData = new FormData();
+      bodyData.append('fullName', fullname);
+      bodyData.append('email', email);
+      bodyData.append('phone', phone == null ? '' : phone);
+      bodyData.append('address', address);
+      bodyData.append('areaId', selectAreaID);
+      bodyData.append('categoryId', selectCategoryID);
+      bodyData.append('latitude', latiude);
+      bodyData.append('longitude', longitude);
+      bodyData.append('profilPict', {
+        uri: image,
+        name: 'image.jpg',
+        type: 'image/jpg',
+      });
+      updateProfileAction(bodyData, token, navigation);
+    }
   };
 
   return (
