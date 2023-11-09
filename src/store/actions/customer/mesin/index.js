@@ -23,7 +23,6 @@ import {
 import {Alert} from 'react-native';
 
 export const postListMesinAction = (data, id, token, navigation) => {
-  console.log(`${APP_ENV}/v1/machine/${id}`, 'hehehe');
   return dispatch => {
     dispatch({
       type: POST_LIST_MESIN,
