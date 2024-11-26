@@ -31,3 +31,18 @@ export default combineReducers({
   // socket
   socket: socketReducers,
 });
+
+export const CombinedReducers = {
+  dataAuth: authReducers,
+  dataProfile: profileReducers,
+  dataArea: areaReducers,
+  dataCategory: categoryReducers,
+  dataMesin: mesinReducers,
+  dataPayment: paymentReducers,
+  // teknisi
+  dataAuthTeknisi: authEmployeReducers,
+  dataTask: taskReducers,
+  dataPerformance: performanceReducers,
+  // socket
+  socket: socketReducers,
+};

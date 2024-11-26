@@ -42,11 +42,19 @@ import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
 import {useDispatch} from 'react-redux';
 import {connectToSocket} from '../store/actions/socket';
 import io from 'socket.io-client';
+import {useGetTodosQuery} from '../store/service';
+import {useLoginAsUserQuery} from '../store/useCase/auth/authService';
 
 // stack navigation
 const Stack = createNativeStackNavigator();
 
-const AppNavigation = ({navigation}) => {
+const AppNavigation = props => {
+  // const {data: todos} = useGetTodosQuery();
+  const {data: products} = useLoginAsUserQuery();
+
+  console.log('nge fetch ga gaess? ', products);
+
+  const {navigation} = props;
   // state loading
   const [loading, setLoading] = useState(true);
 
