@@ -2,12 +2,14 @@ import {Api} from '../../service';
 
 export const AuthSliceService = Api.injectEndpoints({
   endpoints: builder => ({
-    loginAsUser: builder.query({
+    loginAsUser: builder.mutation({
       query: payload => ({
-        url: '/products',
+        url: '/api/v1/login',
+        method: 'POST',
+        body: payload,
       }),
     }),
   }),
 });
 
-export const {useLoginAsUserQuery} = AuthSliceService;
+export const {useLoginAsUserMutation} = AuthSliceService;

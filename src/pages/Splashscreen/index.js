@@ -11,16 +11,6 @@ import {
 import colors from '../../styles/colors';
 
 const Splashscreen = ({navigation}) => {
-  // const fadeIn = useRef(new Animated.Value(0)).current
-
-  // useEffect(() => {
-  //     Animated.timing(fadeIn, {
-  //         toValue: 1,
-  //         duration: 3000,
-  //         useNativeDriver: false
-  //     }).start()
-  // }, [fadeIn])
-
   return (
     <View style={styles.container}>
       <View style={styles.viewBg}>
@@ -42,11 +32,6 @@ const Splashscreen = ({navigation}) => {
           }}>
           SIGESIT
         </Text>
-        {/* <TouchableOpacity onPress={() => {
-                navigation.navigate('Login')
-            }}>
-                <Image source={require('../../assets/icons/arrow.png')} style={{ width: 40, height: 40, marginTop: 15 }} />
-            </TouchableOpacity> */}
       </View>
     </View>
   );

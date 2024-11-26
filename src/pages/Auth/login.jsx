@@ -20,19 +20,24 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import {loginAction} from '../../store/actions/customer/auth';
 import {connect, useSelector} from 'react-redux';
+import {useLoginAsUserMutation} from '../../store/useCase/auth/authService';
 
-const LoginScreen = ({navigation, loginAction}) => {
+const LoginScreen = ({navigation}) => {
   const [hidePass, setHidePass] = useState(true);
   const loading = useSelector(state => state.dataAuth.loading);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loginAsUser] = useLoginAsUserMutation();
 
   const loginApps = () => {
     let dataLogin = {
       userId: username,
       password: password,
     };
-    loginAction(dataLogin, navigation);
+    const result = loginAsUser(dataLogin)
+      .unwrap()
+      .then(val => console.log(val));
+    console.log('==>', result);
   };
 
   return (
@@ -222,15 +227,7 @@ const LoginScreen = ({navigation, loginAction}) => {
   );
 };
 
-const mapStateToProps = state => {
-  return {
-    loginCust: state.dataAuth,
-  };
-};
-
-const mapDispatchToProps = {loginAction};
-
-export default connect(mapStateToProps, mapDispatchToProps)(LoginScreen);
+export default LoginScreen;
 
 const styles = StyleSheet.create({
   container: {

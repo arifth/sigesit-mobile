@@ -1,9 +1,9 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
+import {APP_ENV} from '@env';
 
 export const Api = createApi({
   baseQuery: fetchBaseQuery({
-    // Fill in your own server starting URL here
-    baseUrl: 'https://dummyjson.com',
+    baseUrl: APP_ENV,
   }),
   endpoints: build => ({
     getTodos: build.query({
