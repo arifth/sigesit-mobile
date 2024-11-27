@@ -8,7 +8,24 @@
 
 ### TODO
 
-- [] Move API to RTK Query (IN-PROGRESS)
+## GENERAL
+
+- [] Migrate to latest React Native
+- [] Migrate to use Expo
+
+## TYPING
+
+- [v] Move API to RTK Query (IN-PROGRESS)
+- [v] change remote repo to private github
 - [] ADD Typescript
 - [] ADD Pipeline
 - [] Migrate Theme and style to its own repo , advocate DRY
+
+## UI
+
+- [] Revamp and recreate Base Components for touchButton and other
+- [] Create
+
+## DATA FETCHING
+
+- []
