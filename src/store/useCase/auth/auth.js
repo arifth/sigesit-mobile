@@ -1,0 +1,54 @@
+import {createSlice} from '@reduxjs/toolkit';
+import {AuthSliceService} from './authService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const loginCreds = {
+  id: null,
+  userId: '',
+  fullName: '',
+  email: '',
+  isEmailVerified: false,
+  role: '',
+  image: null,
+  token: '',
+};
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState: {loginCreds},
+  reducers: {
+    //   setCredentials: (state, action) => {
+    //     state.isLoading = false;
+    //     state.fullName = action?.payload?.userName;
+    //     state.token = action?.payload?.token;
+    //     state.refreshToken = action?.payload?.refreshToken;
+    //   },
+    //   logOut: state => {
+    //     state.token = null;
+    //     state.fullName = null;
+    //     const tld = getTld(window.location.hostname);
+    //     deleteCookie(TOKEN_STORAGE, '/', `.${tld}`);
+    //     deleteCookie(EXPIRE_TOKEN_TIME, '/', `.${tld}`);
+    //     deleteCookie(REFRESH_TOKEN, '/', `.${tld}`);
+    //   },
+    //   setResentOtpToken: (state, action) => {
+    //     state.resendOTPToken = action.payload?.resendOTPToken;
+    //     state.email = action.payload?.email;
+    //   },
+    //   removeMessage: state => {
+    //     state.messageError = '';
+    //   },
+  },
+  extraReducers(builder) {
+    builder.addMatcher(
+      AuthSliceService.endpoints.loginAsUser.matchFulfilled,
+      (state, action) => {
+        state.loginCreds = {...action.payload.data};
+      },
+    );
+  },
+});
+
+export const {setCredentials, logOut, setResentOtpToken, removeMessage} =
+  authSlice.actions;
+export const authReducer = authSlice.reducer;

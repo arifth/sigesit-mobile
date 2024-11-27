@@ -1,4 +1,4 @@
-import React, {useState, useRef, PropTypes} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -27,17 +27,20 @@ const LoginScreen = ({navigation}) => {
   const loading = useSelector(state => state.dataAuth.loading);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [loginAsUser] = useLoginAsUserMutation();
+  const [loginAsUser, {isLoading}] = useLoginAsUserMutation();
+  const stateAuth = useSelector(state => state.dataAuth);
 
-  const loginApps = () => {
+  const loginApps = async () => {
     let dataLogin = {
       userId: username,
       password: password,
     };
-    const result = loginAsUser(dataLogin)
+
+    await loginAsUser(dataLogin)
       .unwrap()
-      .then(val => console.log(val));
-    console.log('==>', result);
+      .then(val => {
+        navigation.navigate('MainHome');
+      });
   };
 
   return (

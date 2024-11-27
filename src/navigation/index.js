@@ -2,10 +2,9 @@
 import React, {useState, useEffect} from 'react';
 import {Alert} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {APP_ENV, URL_SOCKET} from '@env';
 
 import Splashscreen from '../pages/Splashscreen';
 import {useDispatch} from 'react-redux';
@@ -13,55 +12,31 @@ import {connectToSocket} from '../store/actions/socket';
 import io from 'socket.io-client';
 import MainStackNavigation from './MainStackNavigation';
 
-// stack navigation
-const Stack = createNativeStackNavigator();
-
 const AppNavigation = props => {
-  // const {data: todos} = useGetTodosQuery();
-
   const {navigation} = props;
-  // state loading
   const [loading, setLoading] = useState(true);
 
   const [token, setToken] = useState(null);
-  // state initial route
-  const [initialRoute, setInitialRoute] = useState(null);
-  // state role
+  const [initialRoute, setInitialRoute] = useState('Login');
   const [role, setRole] = useState(null);
 
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    async function getToken() {
-      const token = await AsyncStorage.getItem('user_token');
-      const role = await AsyncStorage.getItem('role');
-      setToken(token);
-      setRole(role);
-      console.log(token);
-      console.log(role);
-      if (role == null && token == null) {
-        setInitialRoute('Login');
-      } else if (role == 'customer') {
-        setInitialRoute('Client');
-      } else if (role == 'teknisi') {
-        setInitialRoute('MainHome');
-      }
+  const getToken = async () => {
+    const token = await AsyncStorage.getItem('user_token');
+    const role = await AsyncStorage.getItem('role');
+    setToken(token);
+    setRole(role);
+    console.log(token);
+    console.log(role);
+    if (role === null && token === null) {
+      setInitialRoute('Login');
+    } else if (role == 'customer') {
+      setInitialRoute('Client');
+    } else if (role == 'teknisi') {
+      setInitialRoute('MainHome');
     }
-    getToken();
-    checkAuth();
-    // socket
-    const newSocket = io('https://sigesit.asidikrdn.my.id/live-tracking/v1', {
-      path: '/live-tracking/v1',
-    });
-    dispatch(connectToSocket(newSocket));
-    setTimeout(() => {
-      setLoading(!loading);
-    }, 4000);
-
-    return () => {
-      newSocket.close();
-    };
-  }, []);
+  };
 
   const checkAuth = () => {
     axios
@@ -90,9 +65,26 @@ const AppNavigation = props => {
       });
   };
 
-  if (loading) {
-    return <Splashscreen />;
-  }
+  // useEffect(() => {
+  //   getToken();
+  //   checkAuth();
+
+  // socket
+  // const newSocket = io(URL_SOCKET, {
+  //   path: '/live-tracking/v1',
+  // });
+  // dispatch(connectToSocket(newSocket));
+  // setTimeout(() => {
+  //   setLoading(!loading);
+  // }, 4000);
+  // return () => {
+  //   newSocket.close();
+  // };
+  // }, []);
+
+  // if (loading) {
+  //   return <Splashscreen />;
+  // }
 
   return (
     <NavigationContainer>

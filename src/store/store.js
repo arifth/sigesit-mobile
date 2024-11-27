@@ -13,8 +13,7 @@ import profileReducers from './reducers/customers/profileReducers';
 import authEmployeReducers from './reducers/teknisi/authEmployeReducers';
 import taskReducers from './reducers/teknisi/taskReducers';
 import performanceReducers from './reducers/teknisi/performanceReducers';
-import authReducers from './reducers/customers/authReducers';
-import socketReducers from './reducers/socket/index';
+import {authReducer} from './useCase/auth/auth';
 import {Api} from './service';
 import {AuthSliceService} from './useCase/auth/authService';
 
@@ -35,7 +34,9 @@ const store = configureStore({
     // rtk-query
     [AuthSliceService.reducerPath]: AuthSliceService.reducer,
     [Api.reducerPath]: Api.reducer,
-    dataAuth: authReducers,
+    dataAuth: authReducer,
+
+    // belum di refactor slices
     dataProfile: profileReducers,
     dataArea: areaReducers,
     dataCategory: categoryReducers,

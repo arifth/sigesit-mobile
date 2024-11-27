@@ -11,3 +11,4 @@
 - [] Move API to RTK Query (IN-PROGRESS)
 - [] ADD Typescript
 - [] ADD Pipeline
+- [] Migrate Theme and style to its own repo , advocate DRY

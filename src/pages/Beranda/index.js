@@ -21,6 +21,7 @@ import Geocoder from 'react-native-geocoding';
 import {useSelector} from 'react-redux';
 
 const BerandaScreen = ({navigation}) => {
+  const {fullName, id} = useSelector(state => state.dataAuth.loginCreds);
   let mapRefCurrent = useRef(null);
   const [token, setToken] = useState(null);
   const [profile, setProfile] = useState('');
@@ -79,26 +80,26 @@ const BerandaScreen = ({navigation}) => {
       },
       {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
     );
-    updateSocket()    
+    updateSocket();
   }, [isFocused]);
 
   const updateSocket = () => {
-    if(!socket) return;
+    if (!socket) return;
     let position = {
       id: profile?.id,
       fullName: profile?.fullName,
       areaId: profile?.areaId,
       latitude: latitude,
       longitude: longitude,
-    }
+    };
     const promise = new Promise((resolve, reject) => {
-      socket.emit("updateLocation", position, function (response) {
-        console.log(response,'s');
-        resolve(response)
+      socket.emit('updateLocation', position, function (response) {
+        console.log(response, 's');
+        resolve(response);
       });
-    })
+    });
     return promise;
-  }
+  };
 
   const getLocation = async () => {
     try {
@@ -243,7 +244,7 @@ const BerandaScreen = ({navigation}) => {
                 {isNightTime && 'Selamat Malam'}
               </Text>
               <Text style={styles.descTitle} numberOfLines={2}>
-                {profile?.fullName} - {profile?.userId}
+                {fullName ?? '-'} - {id ?? '-'}
               </Text>
             </View>
           </View>
