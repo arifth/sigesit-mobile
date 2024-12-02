@@ -34,23 +34,26 @@ const LoginScreen = ({ navigation }: Props) => {
   const [loginAsUser, { isLoading }] = useLoginAsUserMutation();
   const { loginCreds } = useAppSelector(state => state.dataAuth);
 
+  useEffect(() => {
+    loginCreds && loginCreds.token !== '' && navigation.navigate('MainHome')
+  }, [loginCreds])
+
   const loginApps = async () => {
     let dataLogin = {
       userId: username,
       password: password,
     };
 
-    await loginAsUser(dataLogin)
-      .unwrap()
-      .then(val => {
-        console.log('==>', val);
-        // navigation.navigate('MainHome');
-      });
+    const data: any = await loginAsUser(dataLogin)
+
+    if (data) {
+      navigation.navigate("MainHome")
+    }
+
   };
 
   return (
     <View style={styles.container}>
-      {/* <LoadingComp loading={loading} /> */}
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.contentHeader}>
           <View

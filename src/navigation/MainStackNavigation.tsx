@@ -34,6 +34,7 @@ import ProfileScreens from '../pages/Client/Profile';
 import BuktiTransferScreen from '../pages/Client/ListPerbaikan/BuktiTransfer';
 import barcodeScreen from '../pages/Client/Barcode';
 import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
+import HomeTabs from './BottomStackNavigation';
 
 
 export type RootStackParamList = {
@@ -92,6 +93,13 @@ const MainStackNavigation = (props: any) => {
           },
           headerTintColor: '#fff',
           title: 'Register',
+        }}
+      />
+      <Stack.Screen
+        name="MainHome"
+        component={HomeTabs}
+        options={{
+          headerShown: false,
         }}
       />
       <Stack.Screen
@@ -207,14 +215,6 @@ const MainStackNavigation = (props: any) => {
           headerShown: false,
         }}
       />
-      <Stack.Screen
-        name="MainHome"
-        component={BerandaScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-
       {/* client */}
       <Stack.Screen
         name="Client"
