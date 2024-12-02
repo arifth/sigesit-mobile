@@ -23,7 +23,7 @@ import { connect, useSelector } from 'react-redux';
 import { useLoginAsUserMutation } from '../../store/useCase/auth/authService';
 import BaseButton from '../../component/ButtonComp';
 import { PageProps } from '../../navigation/MainStackNavigation';
-import { useAppSelector } from '../../store/store';
+import { useAppSelector } from '../../store';
 
 type Props = PageProps<'Login'>;
 
