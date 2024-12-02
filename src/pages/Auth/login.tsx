@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -14,22 +14,25 @@ import {
 import colors from '../../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+// import { APP_ENV } from '@env';
 import LoadingComp from '../../component/LoadingComp';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import {loginAction} from '../../store/actions/customer/auth';
-import {connect, useSelector} from 'react-redux';
-import {useLoginAsUserMutation} from '../../store/useCase/auth/authService';
+import { loginAction } from '../../store/actions/customer/auth';
+import { connect, useSelector } from 'react-redux';
+import { useLoginAsUserMutation } from '../../store/useCase/auth/authService';
 import BaseButton from '../../component/ButtonComp';
+import { PageProps } from '../../navigation/MainStackNavigation';
+import { useAppSelector } from '../../store/store';
 
-const LoginScreen = ({navigation}) => {
+type Props = PageProps<'Login'>;
+
+const LoginScreen = ({ navigation }: Props) => {
   const [hidePass, setHidePass] = useState(true);
-  const loading = useSelector(state => state.dataAuth.loading);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [loginAsUser, {isLoading}] = useLoginAsUserMutation();
-  const stateAuth = useSelector(state => state.dataAuth);
+  const [loginAsUser, { isLoading }] = useLoginAsUserMutation();
+  const { loginCreds } = useAppSelector(state => state.dataAuth);
 
   const loginApps = async () => {
     let dataLogin = {
@@ -41,13 +44,13 @@ const LoginScreen = ({navigation}) => {
       .unwrap()
       .then(val => {
         console.log('==>', val);
-        navigation.navigate('MainHome');
+        // navigation.navigate('MainHome');
       });
   };
 
   return (
     <View style={styles.container}>
-      <LoadingComp loading={loading} />
+      {/* <LoadingComp loading={loading} /> */}
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.contentHeader}>
           <View
@@ -74,7 +77,7 @@ const LoginScreen = ({navigation}) => {
             </Text>
           </View>
         </View>
-        <View style={{alignItems: 'center', top: -45}}>
+        <View style={{ alignItems: 'center', top: -45 }}>
           <View
             style={{
               backgroundColor: colors.white,
@@ -83,7 +86,7 @@ const LoginScreen = ({navigation}) => {
               borderRadius: 8,
             }}>
             <View
-              style={{paddingHorizontal: 15, marginTop: 15, marginBottom: 15}}>
+              style={{ paddingHorizontal: 15, marginTop: 15, marginBottom: 15 }}>
               <Text
                 style={{
                   color: colors.primary,
@@ -94,7 +97,7 @@ const LoginScreen = ({navigation}) => {
               </Text>
             </View>
 
-            <View style={{paddingHorizontal: 15, marginBottom: 10}}>
+            <View style={{ paddingHorizontal: 15, marginBottom: 10 }}>
               <Text
                 style={{
                   color: colors.black,
@@ -105,7 +108,7 @@ const LoginScreen = ({navigation}) => {
               </Text>
             </View>
 
-            <View style={{alignItems: 'center', marginBottom: 15}}>
+            <View style={{ alignItems: 'center', marginBottom: 15 }}>
               <View
                 style={{
                   borderWidth: 1,
@@ -121,12 +124,12 @@ const LoginScreen = ({navigation}) => {
                   onChangeText={value => {
                     setUsername(value);
                   }}
-                  style={{color: colors.black, fontSize: 12, flex: 1}}
+                  style={{ color: colors.black, fontSize: 12, flex: 1 }}
                 />
               </View>
             </View>
 
-            <View style={{paddingHorizontal: 15, marginBottom: 10}}>
+            <View style={{ paddingHorizontal: 15, marginBottom: 10 }}>
               <Text
                 style={{
                   color: colors.black,
@@ -137,7 +140,7 @@ const LoginScreen = ({navigation}) => {
               </Text>
             </View>
 
-            <View style={{alignItems: 'center', marginBottom: 15}}>
+            <View style={{ alignItems: 'center', marginBottom: 15 }}>
               <View
                 style={{
                   borderWidth: 1,
@@ -156,7 +159,7 @@ const LoginScreen = ({navigation}) => {
                     setPassword(value);
                   }}
                   allowFontScaling={false}
-                  style={{color: colors.black, fontSize: 12, flex: 1}}
+                  style={{ color: colors.black, fontSize: 12, flex: 1 }}
                 />
 
                 <View
@@ -176,7 +179,7 @@ const LoginScreen = ({navigation}) => {
             </View>
 
             <View
-              style={{alignItems: 'center', marginTop: 8, marginBottom: 15}}>
+              style={{ alignItems: 'center', marginTop: 8, marginBottom: 15 }}>
               <BaseButton
                 type="primary"
                 disabled={isLoading}
@@ -187,7 +190,7 @@ const LoginScreen = ({navigation}) => {
           </View>
         </View>
 
-        <View style={{height: 50}} />
+        <View style={{ height: 50 }} />
 
         <View
           style={{
@@ -200,7 +203,7 @@ const LoginScreen = ({navigation}) => {
                 onPress={() => {
                   navigation.navigate('Register');
                 }}>
-                <Text style={[styles.textDesc, {color: colors.primary}]}>
+                <Text style={[styles.textDesc, { color: colors.primary }]}>
                   Signup
                 </Text>
               </TouchableOpacity>

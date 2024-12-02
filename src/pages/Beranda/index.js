@@ -19,9 +19,10 @@ import {useIsFocused} from '@react-navigation/native';
 import Geolocation from 'react-native-geolocation-service';
 import Geocoder from 'react-native-geocoding';
 import {useSelector} from 'react-redux';
+import {useAppSelector} from '../../store/store';
 
 const BerandaScreen = ({navigation}) => {
-  const {fullName, id} = useSelector(state => state.dataAuth.loginCreds);
+  const {fullName, id} = useAppSelector(state => state.dataAuth.loginCreds);
   let mapRefCurrent = useRef(null);
   const [token, setToken] = useState(null);
   const [profile, setProfile] = useState('');
@@ -118,7 +119,7 @@ const BerandaScreen = ({navigation}) => {
         // Alert.alert('Location permission denied');
       }
     } catch (err) {
-      console.warn(err);
+      console.warn('ada error', err);
     }
   };
 

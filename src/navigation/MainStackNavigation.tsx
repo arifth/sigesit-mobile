@@ -1,4 +1,9 @@
-/* eslint-disable react/react-in-jsx-scope */
+// library
+import { createNativeStackNavigator, NativeStackNavigationProp } from '@react-navigation/native-stack';
+import colors from '../styles/colors';
+import { TouchableOpacity } from 'react-native';
+import React from "react-native-vector-icons"
+
 // screen
 import TaskScreen from '../pages/Task';
 import CutiScreen from '../pages/Performance';
@@ -29,12 +34,46 @@ import ProfileScreens from '../pages/Client/Profile';
 import BuktiTransferScreen from '../pages/Client/ListPerbaikan/BuktiTransfer';
 import barcodeScreen from '../pages/Client/Barcode';
 import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import colors from '../styles/colors';
-import {TouchableOpacity} from 'react-native';
 
-const MainStackNavigation = props => {
-  const Stack = createNativeStackNavigator();
+
+export type RootStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  Profile: undefined;
+  Tugas: undefined;
+  VerifikasiOTP: undefined;
+  Checkin: undefined;
+  Performance: undefined;
+  HistoryAbsen: undefined;
+  DetailTask: undefined;
+  MapsAbsen: undefined;
+  SendAbsen: undefined;
+  ScanAddMesin: undefined;
+  AbsenCheckout: undefined;
+  MainHome: undefined;
+  Client: undefined;
+  EditProfile: undefined;
+  Barcode: undefined;
+  EditProfileTeknisi: undefined;
+  ListMesin: undefined;
+  Penilaian: undefined;
+  HistoryMesin: undefined;
+  ListPerbaikan: undefined;
+  TambahPerbaikan: undefined;
+  DetailPerbaikan: undefined;
+  BuktiTransfer: undefined;
+  ProfileCustomer: undefined;
+  Tracking: undefined;
+};
+
+export interface PageProps<T extends keyof RootStackParamList> { // T is one of Home|PasswordAdd
+  navigation: NativeStackNavigationProp<RootStackParamList, T>;
+}
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+
+const MainStackNavigation = (props: any) => {
   return (
     <Stack.Navigator initialRouteName={props.initialRoute}>
       <Stack.Screen
@@ -91,7 +130,7 @@ const MainStackNavigation = props => {
       <Stack.Screen
         name="Checkin"
         component={CheckinScreen}
-        options={({navigation}) => ({
+        options={({ navigation }: any) => ({
           headerStyle: {
             backgroundColor: colors.primary,
           },
@@ -102,7 +141,7 @@ const MainStackNavigation = props => {
               onPress={() => {
                 navigation.navigate('HistoryAbsen');
               }}>
-              <Icons name="file-text" size={20} color={colors.white} />
+              {/* <Icons name="file-text" size={20} color={colors.white} /> */}
             </TouchableOpacity>
           ),
         })}
@@ -311,5 +350,14 @@ const MainStackNavigation = props => {
     </Stack.Navigator>
   );
 };
+
+// type RootStackParamList = StaticParamList<typeof Stack>;
+
+
+// declare global {
+//   namespace ReactNavigation {
+//     interface RootParamList extends RootStackParamList { }
+//   }
+// }
 
 export default MainStackNavigation;
