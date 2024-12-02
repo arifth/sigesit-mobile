@@ -34,7 +34,7 @@ import BuktiTransferScreen from '../pages/Client/ListPerbaikan/BuktiTransfer';
 import barcodeScreen from '../pages/Client/Barcode';
 import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
 import HomeTabs from './BottomStackNavigation';
-
+import { useState } from 'react';
 
 export type RootStackParamList = {
   Login: undefined;
@@ -70,38 +70,51 @@ export interface PageProps<T extends keyof RootStackParamList> { // T is one of 
   navigation: NativeStackNavigationProp<RootStackParamList, T>;
 }
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+
+
+// solution for multiple base navigation 
+// https://github.com/react-navigation/react-navigation/issues/9436#issuecomment-1868469396
+const AuthorizedStack = createNativeStackNavigator<RootStackParamList>();
+const UnAuthorizedStack = createNativeStackNavigator<RootStackParamList>();
 
 
 const MainStackNavigation = (props: any) => {
+
+  const [isSignedIn, setSign] = useState<boolean>(true)
+  if (!isSignedIn) {
+    return (
+      <UnAuthorizedStack.Navigator initialRouteName={props.initialRoute} >
+        <UnAuthorizedStack.Screen
+          name="Login"
+          component={LoginScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <UnAuthorizedStack.Screen
+          name="Register"
+          component={RegisterScreen}
+          options={{
+            headerStyle: {
+              backgroundColor: colors.primary,
+            },
+            headerTintColor: '#fff',
+            title: 'Register',
+          }}
+        />
+      </UnAuthorizedStack.Navigator>
+    )
+  }
   return (
-    <Stack.Navigator initialRouteName={props.initialRoute}>
-      <Stack.Screen
-        name="Login"
-        component={LoginScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="Register"
-        component={RegisterScreen}
-        options={{
-          headerStyle: {
-            backgroundColor: colors.primary,
-          },
-          headerTintColor: '#fff',
-          title: 'Register',
-        }}
-      />
-      <Stack.Screen
+    <AuthorizedStack.Navigator initialRouteName="MainHome">
+      <AuthorizedStack.Screen
         name="MainHome"
         component={HomeTabs}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
@@ -112,7 +125,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Profile',
         }}
       />
-      {/* <Stack.Screen
+      {/* <AuthorizedStack.Screen
         name="Tugas"
         component={TaskScreen}
         options={{
@@ -123,7 +136,7 @@ const MainStackNavigation = (props: any) => {
           title: 'List Task',
         }}
       /> */}
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="VerifikasiOTP"
         component={VerifikasiOTPScreen}
         options={{
@@ -134,7 +147,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Verifikasi OTP',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Checkin"
         component={CheckinScreen}
         options={({ navigation }: any) => ({
@@ -153,7 +166,7 @@ const MainStackNavigation = (props: any) => {
           ),
         })}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Performance"
         component={PerformanceScreen}
         options={{
@@ -164,7 +177,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Performance',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="HistoryAbsen"
         component={HistoryAbsenScreen}
         options={{
@@ -175,7 +188,7 @@ const MainStackNavigation = (props: any) => {
           title: 'History Absensi',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="DetailTask"
         component={DetailTaskScreen}
         options={{
@@ -186,28 +199,28 @@ const MainStackNavigation = (props: any) => {
           title: 'Detail Task',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="MapsAbsen"
         component={MapsScreen}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="SendAbsen"
         component={SendDataAbsenScreen}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="ScanAddMesin"
         component={ScanAddMesinScreen}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="AbsenCheckout"
         component={AbsenCheckoutScreen}
         options={{
@@ -215,14 +228,14 @@ const MainStackNavigation = (props: any) => {
         }}
       />
       {/* client */}
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Client"
         component={BerandaClientScreen}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="EditProfile"
         component={EditProfileScreen}
         options={{
@@ -233,7 +246,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Edit Profile',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Barcode"
         component={barcodeScreen}
         options={{
@@ -244,7 +257,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Barcode',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="EditProfileTeknisi"
         component={EditProfileTeknisiScreen}
         options={{
@@ -255,7 +268,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Edit Profile',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="ListMesin"
         component={ListMesinScreen}
         options={{
@@ -266,7 +279,7 @@ const MainStackNavigation = (props: any) => {
           title: 'List Mesin',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Penilaian"
         component={Penilaian}
         options={{
@@ -277,7 +290,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Penilaian',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="HistoryMesin"
         component={HistoryMesin}
         options={{
@@ -288,7 +301,7 @@ const MainStackNavigation = (props: any) => {
           title: 'History Mesin',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="ListPerbaikan"
         component={ListPerbaikan}
         options={{
@@ -299,7 +312,7 @@ const MainStackNavigation = (props: any) => {
           title: 'List Perbaikan',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="TambahPerbaikan"
         component={TambahPerbaikanScreen}
         options={{
@@ -310,7 +323,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Tambah Perbaikan',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="DetailPerbaikan"
         component={DetailPerbaikan}
         options={{
@@ -321,7 +334,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Detail Perbaikan',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="BuktiTransfer"
         component={BuktiTransferScreen}
         options={{
@@ -332,21 +345,21 @@ const MainStackNavigation = (props: any) => {
           title: 'Bukti Transfer',
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="ProfileCustomer"
         component={ProfileScreens}
         options={{
           headerShown: false,
         }}
       />
-      <Stack.Screen
+      <AuthorizedStack.Screen
         name="Tracking"
         component={TrackingScreen}
         options={{
           headerShown: false,
         }}
       />
-    </Stack.Navigator>
+    </AuthorizedStack.Navigator>
   );
 };
 
