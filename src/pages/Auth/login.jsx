@@ -21,6 +21,7 @@ import Icon from 'react-native-vector-icons/FontAwesome5';
 import {loginAction} from '../../store/actions/customer/auth';
 import {connect, useSelector} from 'react-redux';
 import {useLoginAsUserMutation} from '../../store/useCase/auth/authService';
+import BaseButton from '../../component/ButtonComp';
 
 const LoginScreen = ({navigation}) => {
   const [hidePass, setHidePass] = useState(true);
@@ -39,6 +40,7 @@ const LoginScreen = ({navigation}) => {
     await loginAsUser(dataLogin)
       .unwrap()
       .then(val => {
+        console.log('==>', val);
         navigation.navigate('MainHome');
       });
   };
@@ -175,32 +177,12 @@ const LoginScreen = ({navigation}) => {
 
             <View
               style={{alignItems: 'center', marginTop: 8, marginBottom: 15}}>
-              <TouchableOpacity
-                style={{
-                  backgroundColor: colors.primary,
-                  width: Dimensions.get('screen').width * 0.8,
-                  borderRadius: 5,
-                }}
-                onPress={() => {
-                  loginApps();
-                }}>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    marginTop: 8,
-                    marginBottom: 10,
-                  }}>
-                  <Text
-                    style={{
-                      color: colors.white,
-                      fontFamily: 'Poppins-Regular',
-                      fontSize: RFValue(14),
-                      marginTop: 5,
-                    }}>
-                    Login
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              <BaseButton
+                type="primary"
+                disabled={isLoading}
+                onPress={() => loginApps()}
+                title="Login"
+              />
             </View>
           </View>
         </View>
