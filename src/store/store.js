@@ -1,8 +1,4 @@
-import {createStore, applyMiddleware} from 'redux';
-import thunk from 'redux-thunk';
-import {composeWithDevTools} from 'redux-devtools-extension';
 import {configureStore} from '@reduxjs/toolkit';
-
 import areaReducers from './reducers/customers/areaReducers';
 import categoryReducers from './reducers/customers/categoryReducers';
 import mesinReducers from './reducers/customers/mesinReducers';
@@ -16,18 +12,6 @@ import performanceReducers from './reducers/teknisi/performanceReducers';
 import {authReducer} from './useCase/auth/auth';
 import {Api} from './service';
 import {AuthSliceService} from './useCase/auth/authService';
-
-import rootReducer from './reducers';
-
-const initalState = {};
-
-const middleware = [thunk];
-
-const stores = createStore(
-  rootReducer,
-  initalState,
-  composeWithDevTools(applyMiddleware(...middleware)),
-);
 
 const store = configureStore({
   reducer: {
