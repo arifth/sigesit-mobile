@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,21 +9,22 @@ import {
   PermissionsAndroid,
 } from 'react-native';
 import colors from '../../styles/colors';
-import {taskAction} from '../../store/actions/teknisi/task';
-import {useSelector, connect,useDispatch} from 'react-redux';
+import { taskAction } from '../../store/actions/teknisi/task';
+import { useSelector, connect, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {RFValue} from 'react-native-responsive-fontsize';
-import {useIsFocused} from '@react-navigation/native';
-import {TextMask} from 'react-native-masked-text';
+import { RFValue } from 'react-native-responsive-fontsize';
+import { useIsFocused } from '@react-navigation/native';
+import { TextMask } from 'react-native-masked-text';
 import { connectToSocket } from '../../store/actions/socket';
 import io from 'socket.io-client';
+import { useAppSelector } from '../../store';
 
-const TaskScreen = ({navigation, taskAction}) => {
-  const [token, setToken] = useState(null);
-  const tasks = useSelector(state => state.dataTask.task);
+const TaskScreen = ({ navigation, taskAction }: any) => {
+  const [token, setToken] = useState<null | string>(null);
+  const tasks = useAppSelector(state => state.dataTask.task);
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
-  let socket;
+  let socket: any;
 
   useEffect(() => {
     // get data login
@@ -48,11 +49,11 @@ const TaskScreen = ({navigation, taskAction}) => {
     };
   }, [isFocused]);
 
-  const handleTask = token => {
+  const handleTask = (token: string | null) => {
     taskAction(token);
   };
 
-  const renderItemTask = ({item, index}) => {
+  const renderItemTask = ({ item, index }: any) => {
     return (
       <TouchableOpacity
         onPress={() => {
@@ -72,9 +73,9 @@ const TaskScreen = ({navigation, taskAction}) => {
             borderRadius: 8,
           }}>
           <View
-            style={{paddingHorizontal: 15, marginTop: 15, marginBottom: 15}}>
+            style={{ paddingHorizontal: 15, marginTop: 15, marginBottom: 15 }}>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text
                 style={{
                   color: colors.black,
@@ -113,7 +114,7 @@ const TaskScreen = ({navigation, taskAction}) => {
             </Text>
 
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text
                 style={{
                   color: colors.black,
@@ -140,8 +141,8 @@ const TaskScreen = ({navigation, taskAction}) => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.white}}>
-      <View style={{alignItems: 'center', marginTop: 15}}>
+    <View style={{ flex: 1, backgroundColor: colors.white }}>
+      <View style={{ alignItems: 'center', marginTop: 15 }}>
         <FlatList
           data={tasks}
           renderItem={renderItemTask}
@@ -156,7 +157,7 @@ const TaskScreen = ({navigation, taskAction}) => {
                 }}>
                 <Image
                   source={require('../../assets/images/empty.png')}
-                  style={{width: 90, height: 90}}
+                  style={{ width: 90, height: 90 }}
                 />
                 <Text
                   style={{
@@ -176,12 +177,5 @@ const TaskScreen = ({navigation, taskAction}) => {
   );
 };
 
-const mapStateToProps = state => {
-  return state.dataTask;
-};
 
-const mapDispatchToProps = {
-  taskAction,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(TaskScreen);
+export default TaskScreen;

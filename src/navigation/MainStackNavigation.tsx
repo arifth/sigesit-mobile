@@ -5,7 +5,6 @@ import { TouchableOpacity } from 'react-native';
 import React from "react-native-vector-icons"
 
 // screen
-import TaskScreen from '../pages/Task';
 import CutiScreen from '../pages/Performance';
 import ProfileScreen from '../pages/Profile';
 import BerandaScreen from '../pages/Beranda';
@@ -113,7 +112,7 @@ const MainStackNavigation = (props: any) => {
           title: 'Profile',
         }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name="Tugas"
         component={TaskScreen}
         options={{
@@ -123,7 +122,7 @@ const MainStackNavigation = (props: any) => {
           headerTintColor: '#fff',
           title: 'List Task',
         }}
-      />
+      /> */}
       <Stack.Screen
         name="VerifikasiOTP"
         component={VerifikasiOTPScreen}
