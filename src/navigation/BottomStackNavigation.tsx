@@ -14,10 +14,10 @@ const renderBottomTabNavigation = ({ route }: any) => ({
                 iconName = "home-sharp"
                 break
             case "Task":
-                iconName = "code-working"
+                iconName = "briefcase"
                 break
             case "Profile":
-                iconName = "football"
+                iconName = "person"
                 break
             default:
                 iconName = "home-sharp"
