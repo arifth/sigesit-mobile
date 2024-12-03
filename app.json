@@ -1,4 +1,9 @@
 {
   "name": "sigesit",
-  "displayName": "sigesit"
+  "android": {
+    "package": "com.anonymous.sigesit"
+  },
+  "ios": {
+    "bundleIdentifier": "com.anonymous.sigesit"
+  }
 }
