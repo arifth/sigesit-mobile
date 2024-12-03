@@ -1,5 +1,9 @@
 {
   "name": "sigesit",
+  "splash": {
+    "image": "./assets/images/splash.png"
+  },
+  "icon": "./assets/images/icon.png",
   "android": {
     "package": "com.anonymous.sigesit"
   },
