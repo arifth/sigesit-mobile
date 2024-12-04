@@ -15,8 +15,8 @@
 
 ## TYPING
 
-- [v] Move API to RTK Query (IN-PROGRESS)
-- [v] change remote repo to private github
+- [x] Move API to RTK Query (IN-PROGRESS)
+- [x] change remote repo to private github
 - [] ADD Typescript
 - [] ADD Pipeline
 - [] Migrate Theme and style to its own repo , advocate DRY
