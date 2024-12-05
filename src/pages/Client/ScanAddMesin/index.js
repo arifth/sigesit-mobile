@@ -9,7 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import colors from '../../../styles/colors';
-import QRCodeScanner from 'react-native-qrcode-scanner';
+// import QRCodeScanner from 'react-native-qrcode-scanner';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
 import ButtonPrimaryComp from '../../../component/ButtonPrimaryComp';
@@ -112,7 +112,8 @@ const ScanAddMesinScreen = ({
     <View style={{flex: 1, backgroundColor: colors.white}}>
       <LoadingComp loading={loading} />
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={{height: 350, backgroundColor: 'black'}}>
+        {/* TODO : replace depecrated react native qr code scanner */}
+        {/* <View style={{height: 350, backgroundColor: 'black'}}>
           <QRCodeScanner
             reactivate={true}
             reactivateTimeout={1000}
@@ -120,7 +121,7 @@ const ScanAddMesinScreen = ({
             cameraStyle={{height: 150}}
             onRead={onSuccess}
           />
-        </View>
+        </View> */}
         <View
           style={{flex: 1, marginTop: Dimensions.get('screen').height * 0.09}}>
           <FormInputPrimaryComp

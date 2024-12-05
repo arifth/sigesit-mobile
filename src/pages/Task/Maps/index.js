@@ -27,7 +27,7 @@ import Geolocation from 'react-native-geolocation-service';
 import Geocoder from 'react-native-geocoding';
 import Permissions from 'react-native-permissions';
 import LoadingComp from '../../../component/LoadingComp';
-import QRCodeScanner from 'react-native-qrcode-scanner';
+// import QRCodeScanner from 'react-native-qrcode-scanner';
 import io from 'socket.io-client';
 import {connectToSocket} from '../../../store/actions/socket';
 import axios from 'axios';
@@ -624,7 +624,7 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
 
           <TouchableOpacity
             onPress={() => {
-              Linking.openURL(`tel:${route?.params?.customer?.phone}`)
+              Linking.openURL(`tel:${route?.params?.customer?.phone}`);
             }}
             style={{
               marginTop: 10,
@@ -700,7 +700,8 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
             </View>
           </View>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        {/* TODO ; replace react-native-qr-code-scanner  */}
+        {/* <ScrollView showsVerticalScrollIndicator={false}>
           <View style={{height: 350, backgroundColor: 'black'}}>
             <QRCodeScanner
               reactivate={true}
@@ -711,7 +712,7 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
               onRead={onSuccess}
             />
           </View>
-        </ScrollView>
+        </ScrollView> */}
       </Modal>
     </View>
   );

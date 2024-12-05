@@ -1,13 +1,19 @@
 {
   "name": "sigesit",
-  "splash": {
-    "image": "./assets/images/splash.png"
-  },
   "icon": "./assets/images/icon.png",
   "android": {
     "package": "com.anonymous.sigesit"
   },
   "ios": {
     "bundleIdentifier": "com.anonymous.sigesit"
-  }
+  },
+  "plugins": [
+    [
+      "expo-splash-screen",
+      {
+        "backgroundColor": "#232323",
+        "image": "./assets/images/splash.png"
+      }
+    ]
+  ]
 }
