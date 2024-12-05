@@ -21,7 +21,6 @@ import {
 } from '../../../store/actions/customer/mesin';
 import {profileAction} from '../../../store/actions/customer/profile';
 import moment from 'moment/moment';
-import {RNCamera} from 'react-native-camera';
 import axios from 'axios';
 import {APP_ENV} from '@env';
 
@@ -117,7 +116,6 @@ const ScanAddMesinScreen = ({
           <QRCodeScanner
             reactivate={true}
             reactivateTimeout={1000}
-            // flashMode={RNCamera.Constants.FlashMode.torch}
             showMarker={true}
             cameraStyle={{height: 150}}
             onRead={onSuccess}

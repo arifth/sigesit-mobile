@@ -80,7 +80,7 @@ const UnAuthorizedStack = createNativeStackNavigator<RootStackParamList>();
 
 const MainStackNavigation = (props: any) => {
 
-  const [isSignedIn, setSign] = useState<boolean>(true)
+  const [isSignedIn, setSign] = useState<boolean>(false)
   if (!isSignedIn) {
     return (
       <UnAuthorizedStack.Navigator initialRouteName={props.initialRoute} >
