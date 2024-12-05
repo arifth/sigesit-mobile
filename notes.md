@@ -20,4 +20,9 @@
 }
 ```
 
--
+- error when building android , solved by adding this line , gradle.build in android folder
+
+```
+ missingDimensionStrategy 'react-native-camera', 'general' // <--- insert this line
+
+```
