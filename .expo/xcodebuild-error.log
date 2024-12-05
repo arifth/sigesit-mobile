@@ -1,0 +1,9 @@
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, id:8F3067F0-C2D3-4611-B273-AD7CBF3E9819, OS:18.0, name:iPhone 12 }
+{ platform:iOS Simulator, id:8F3067F0-C2D3-4611-B273-AD7CBF3E9819, OS:18.0, name:iPhone 12 }
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Building workspace sigesit with scheme sigesit and configuration Debug
+(1 failure)
