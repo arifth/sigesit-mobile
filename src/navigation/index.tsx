@@ -1,35 +1,30 @@
 // library
 import React, { useState, useEffect } from 'react';
 import { Alert } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, NavigationContainerProps } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { APP_ENV, URL_SOCKET } from '@env';
 
-import Splashscreen from '../pages/Splashscreen';
-import { useDispatch } from 'react-redux';
+import Splashscreen from '../screen/Splashscreen';
 import { connectToSocket } from '../store/actions/socket';
 import io from 'socket.io-client';
 import MainStackNavigation from './MainStackNavigation';
+import { useAppDispatch } from '../store';
+import { login } from '../store/useCase/auth/auth';
 
 
-const AppNavigation = () => {
-  // const { navigation } = props;
-  const [loading, setLoading] = useState(true);
-
+const AppNavigation = (props: { navigation: any, hideSplashScreen: any }) => {
+  const { navigation, hideSplashScreen } = props;
   const [token, setToken] = useState(null);
   const [initialRoute, setInitialRoute] = useState('Login');
   const [role, setRole] = useState(null);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch()
 
   const getToken = async () => {
     const token = await AsyncStorage.getItem('user_token');
     const role = await AsyncStorage.getItem('role');
-    // setToken(token);
-    // setRole(role);
-    console.log(token);
-    console.log(role);
     if (role === null && token === null) {
       setInitialRoute('Login');
     } else if (role == 'customer') {
@@ -39,32 +34,41 @@ const AppNavigation = () => {
     }
   };
 
-  // const checkAuth = () => {
-  //   axios
-  //     .get(`${APP_ENV}/v1/check-auth`, {
-  //       headers: {
-  //         Authorization: 'Bearer ' + token,
-  //         Accept: 'application/json',
-  //       },
-  //     })
-  //     .then(res => {
-  //       console.log(res);
-  //     })
-  //     .catch(async err => {
-  //       Alert.alert('Error', err.response.data.message, [
-  //         {
-  //           text: 'ok',
-  //           onPress: navigation.navigate('Login'),
-  //         },
-  //       ]);
-  //       await AsyncStorage.removeItem('user_token');
-  //       await AsyncStorage.removeItem('role');
-  //       navigation.reset({
-  //         index: 0,
-  //         routes: [{ name: 'Login' }],
-  //       });
-  //     });
-  // };
+
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        await axios
+          .get(`${APP_ENV}/api/v1/check-auth`, {
+            headers: {
+              Authorization: 'Bearer ' + token,
+              Accept: 'application/json',
+            },
+          }).then(val => {
+            dispatch(login(val?.data?.data))
+          })
+
+      } catch (error: any) {
+        Alert.alert('Error', error.response.data.message, [
+          {
+            text: 'ok',
+            onPress: navigation.navigate('Login'),
+          },
+        ]);
+        await AsyncStorage.removeItem('user_token');
+        await AsyncStorage.removeItem('role');
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Login' }],
+        });
+      }
+    };
+    checkAuth()
+    setTimeout(() => {
+      hideSplashScreen()
+    }, 5000);
+  }, [])
 
   // useEffect(() => {
   //   getToken();

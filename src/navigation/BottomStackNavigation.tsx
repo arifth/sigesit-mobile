@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import BerandaScreen from '../pages/Beranda';
-import ProfileScreen from '../pages/Client/Profile';
-import TaskScreen from '../pages/Task';
+import BerandaScreen from '../screen/Beranda';
+import ProfileScreen from '../screen/Client/Profile';
+import TaskScreen from '../screen/Task';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import colors from '../styles/colors';
 

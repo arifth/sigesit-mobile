@@ -3,14 +3,15 @@ import {AuthSliceService} from './authService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type loginCredsState = {
-  id: null;
-  userId: '';
-  fullName: '';
-  email: '';
-  isEmailVerified: false;
-  role: '';
+  id: null | string;
+  userId: string;
+  fullName: string;
+  email: string;
+  isEmailVerified: boolean;
+  role: string;
   image: null;
-  token: '';
+  token: string;
+  isLoggedIn: boolean;
 };
 const loginCreds: loginCredsState = {
   id: null,
@@ -21,12 +22,16 @@ const loginCreds: loginCredsState = {
   role: '',
   image: null,
   token: '',
+  isLoggedIn: false,
 };
 
 const authSlice = createSlice({
   name: 'auth',
   initialState: {loginCreds},
   reducers: {
+    login: state => {
+      state.loginCreds.isLoggedIn = true;
+    },
     //   setCredentials: (state, action) => {
     //     state.isLoading = false;
     //     state.fullName = action?.payload?.userName;
@@ -54,11 +59,11 @@ const authSlice = createSlice({
       AuthSliceService.endpoints.loginAsUser.matchFulfilled,
       (state, action) => {
         AsyncStorage.setItem('loginCreds', JSON.stringify(action.payload.data));
-        state.loginCreds = {...action.payload.data};
+        state.loginCreds = {...action.payload.data, isLoggedIn: true};
       },
     );
   },
 });
 
-export const {} = authSlice.actions;
+export const {login} = authSlice.actions;
 export const authReducer = authSlice.reducer;
