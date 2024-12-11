@@ -32,6 +32,9 @@ const authSlice = createSlice({
     login: state => {
       state.loginCreds.isLoggedIn = true;
     },
+    logout: state => {
+      state.loginCreds.isLoggedIn = false;
+    },
     //   setCredentials: (state, action) => {
     //     state.isLoading = false;
     //     state.fullName = action?.payload?.userName;
@@ -65,5 +68,5 @@ const authSlice = createSlice({
   },
 });
 
-export const {login} = authSlice.actions;
+export const {login, logout} = authSlice.actions;
 export const authReducer = authSlice.reducer;

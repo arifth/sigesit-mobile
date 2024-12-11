@@ -16,6 +16,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {connect, useSelector} from 'react-redux';
 import {logoutAction} from '../../../store/actions/customer/auth';
 import {useIsFocused} from '@react-navigation/native';
+import {useAppDispatch} from '../../../store';
+import {logout} from '../../../store/useCase/auth/auth';
 
 const ProfileScreens = ({navigation, profileAction, logoutAction}) => {
   const [token, setToken] = useState(null);
@@ -54,6 +56,8 @@ const ProfileScreens = ({navigation, profileAction, logoutAction}) => {
   const getUser = token => {
     profileAction(token);
   };
+
+  const dispatch = useAppDispatch();
 
   return (
     <View style={{flex: 1, backgroundColor: colors.white}}>
@@ -149,33 +153,9 @@ const ProfileScreens = ({navigation, profileAction, logoutAction}) => {
           />
         </TouchableOpacity>
 
-        {/* <TouchableOpacity style={{paddingHorizontal: 15, marginTop: 25}}>
-          <View style={{flexDirection: 'row'}}>
-            <Icons name="lock" size={22} color={colors.primary} />
-            <Text
-              style={{
-                color: colors.black,
-                marginLeft: 15,
-                marginTop: 2,
-                fontFamily: 'Poppins-Regular',
-                fontSize: RFValue(14),
-              }}>
-              Ganti Password
-            </Text>
-          </View>
-
-          <View
-            style={{
-              borderBottomWidth: 1,
-              marginTop: 15,
-              borderBottomColor: colors.container3,
-            }}
-          />
-        </TouchableOpacity> */}
-
         <TouchableOpacity
           onPress={() => {
-            logoutAction(navigation);
+            dispatch(logout());
           }}
           style={{paddingHorizontal: 15, marginTop: 25}}>
           <View style={{flexDirection: 'row'}}>
@@ -205,16 +185,4 @@ const ProfileScreens = ({navigation, profileAction, logoutAction}) => {
   );
 };
 
-const mapStateToProps = state => {
-  return {
-    dataProfile: state.dataProfile,
-    dataAuth: state.dataAuth,
-  };
-};
-
-const mapDispatchToProps = {
-  profileAction,
-  logoutAction,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ProfileScreens);
+export default ProfileScreens;

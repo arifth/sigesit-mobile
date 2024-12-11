@@ -120,12 +120,12 @@ const LoginScreen = ({ navigation }: Props) => {
                 <TextInput
                   value={username}
                   placeholder={'Masukan username anda'}
-                  placeholderTextColor={colors.black}
+                  placeholderTextColor={colors.gray10}
                   allowFontScaling={false}
                   onChangeText={value => {
                     setUsername(value);
                   }}
-                  style={{ color: colors.black, fontSize: 12, flex: 1 }}
+                  style={{ color: colors.black, fontSize: 12, flex: 1, paddingHorizontal: 5, paddingVertical: 0 }}
                 />
               </View>
             </View>
@@ -182,10 +182,12 @@ const LoginScreen = ({ navigation }: Props) => {
             <View
               style={{ alignItems: 'center', marginTop: 8, marginBottom: 15 }}>
               <BaseButton
+                key={`${isLoading}`}
                 type="primary"
                 disabled={isLoading}
+                isLoading={isLoading}
                 onPress={() => loginApps()}
-                title="Login"
+                title={isLoading ? "Loading..." : "Login"}
               />
             </View>
           </View>

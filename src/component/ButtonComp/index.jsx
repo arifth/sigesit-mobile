@@ -10,7 +10,13 @@ import {
 import colors from '../../styles/colors';
 import {RFValue} from 'react-native-responsive-fontsize';
 
-const BaseButton = ({title, onPress, type = 'primary', disabled}) => {
+const BaseButton = ({
+  title,
+  onPress,
+  type = 'primary',
+  disabled,
+  isLoading,
+}) => {
   const getBackgroundColor = variant => {
     switch (variant) {
       case 'secondary':
@@ -19,11 +25,13 @@ const BaseButton = ({title, onPress, type = 'primary', disabled}) => {
         return colors.primary;
     }
   };
+
+  console.log('loading kah', isLoading);
   return (
     <Pressable
       disabled={disabled}
       style={{
-        backgroundColor: getBackgroundColor(type),
+        backgroundColor: isLoading ? colors.disabled : getBackgroundColor(type),
         width: Dimensions.get('screen').width * 0.8,
         borderRadius: 5,
       }}
@@ -36,7 +44,8 @@ const BaseButton = ({title, onPress, type = 'primary', disabled}) => {
         }}>
         <Text
           style={{
-            color: type === 'primary' ? colors.white : colors.black,
+            color:
+              type === 'primary' && !isLoading ? colors.white : colors.black,
             fontFamily: 'Poppins-Regular',
             fontSize: RFValue(14),
             marginTop: 5,
