@@ -5,6 +5,13 @@
 # .env
 .env
 
+# ignore android and ios folder , handled by expo by default
+android/
+ios/
+
+# for now ignore .expo folder
+.expo/
+
 # Xcode
 #
 build/
