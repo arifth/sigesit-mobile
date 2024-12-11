@@ -4,7 +4,8 @@ import {View, Text, ScrollView, Image} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import ButtonPrimaryComp from '../../../../component/ButtonPrimaryComp';
 import colors from '../../../../styles/colors';
-import StarRating from 'react-native-star-rating';
+// TODO: replace this star component , causing error
+// import StarRating from 'react-native-star-rating';
 import {detailPerbaikanAction} from '../../../../store/actions/customer/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSelector, connect} from 'react-redux';
@@ -69,7 +70,7 @@ const DetailPerbaikan = ({route, navigation, detailPerbaikanAction}) => {
                 alignItems: 'center',
                 marginVertical: 16,
               }}>
-              <StarRating
+              {/* <StarRating
                 disabled={true}
                 emptyStar={'star'}
                 fullStar={'star'}
@@ -82,7 +83,7 @@ const DetailPerbaikan = ({route, navigation, detailPerbaikanAction}) => {
                 rating={detail_service?.rating}
                 buttonStyle={{marginHorizontal: 5}}
                 selectedStar={rating => setRate(rating)}
-              />
+              /> */}
             </View>
           </View>
           <View
