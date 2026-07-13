@@ -7,9 +7,11 @@ import {
   TouchableOpacity,
   ScrollView,
   Linking,
+  Alert,
 } from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/Feather';
+import * as Location from 'expo-location';
 import OSMMap from '../../component/OSMMap';
 import BottomSheet from '@gorhom/bottom-sheet';
 import StatusBadge from '../../component/StatusBadge';
@@ -62,18 +64,59 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['45%', '85%'], []);
   const [routeCoords, setRouteCoords] = useState<Array<{latitude: number; longitude: number}>>([]);
+  const [currentLocation, setCurrentLocation] = useState({latitude: -6.241001858122231, longitude: 106.83308823713459});
 
   const steps = useMemo(
     () => getStepsFromProgress(task.progressStep ?? 1),
     [task.progressStep],
   );
 
-  // Route coords for OSRM polyline
+  // Check & request location permission + get current location
+  useEffect(() => {
+    const initLocation = async () => {
+      const {status: existing} = await Location.getForegroundPermissionsAsync();
+      let permGranted = existing === 'granted';
+
+      if (!permGranted) {
+        const {status} = await Location.requestForegroundPermissionsAsync();
+        permGranted = status === 'granted';
+        if (!permGranted) {
+          Alert.alert(
+            'Izin Lokasi Diperlukan',
+            'Tanpa izin lokasi, posisi Anda tidak dapat ditampilkan di peta.',
+            [
+              {text: 'Buka Pengaturan', onPress: () => Linking.openSettings()},
+              {text: 'Nanti', style: 'cancel'},
+            ],
+          );
+          return;
+        }
+      }
+
+      // Get current position
+      try {
+        const loc = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        });
+        setCurrentLocation({
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+        });
+        console.log('[DetailTask] Current location: https://www.google.com/maps?q=' + loc.coords.latitude + ',' + loc.coords.longitude);
+      } catch (err) {
+        console.warn('Failed to get current location:', err);
+      }
+    };
+    initLocation();
+  }, []);
+
+  // Route coords for OSRM polyline (uses current location as origin)
   useEffect(() => {
     const fetchRoute = async () => {
       try {
-        const {originCoord, destCoord} = task;
-        const url = `https://router.project-osrm.org/route/v1/driving/${originCoord.longitude},${originCoord.latitude};${destCoord.longitude},${destCoord.latitude}?overview=full&geometries=geojson`;
+        const origin = currentLocation;
+        const dest = task.destCoord;
+        const url = `https://router.project-osrm.org/route/v1/driving/${origin.longitude},${origin.latitude};${dest.longitude},${dest.latitude}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes.length > 0) {
@@ -87,7 +130,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
       }
     };
     fetchRoute();
-  }, [task.originCoord, task.destCoord]);
+  }, [currentLocation, task.destCoord]);
 
   const handleSheetChanges = useCallback((index: number) => {
     // Bottom sheet index changed
@@ -103,7 +146,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
 
       {/* Map — OpenStreetMap via Leaflet WebView (free, no API key) */}
       <OSMMap
-        origin={task.originCoord}
+        origin={currentLocation}
         destination={task.destCoord}
         routeCoords={routeCoords}
         style={styles.map}
@@ -218,7 +261,7 @@ const styles = StyleSheet.create({
   },
   header: {
     position: 'absolute',
-    top: 44,
+    top: 80,
     left: 16,
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,7 +1,7 @@
-import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {View, Text, StyleSheet, Animated} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
-import Icon from 'react-native-vector-icons/Feather';
+import Icon from '@expo/vector-icons/Feather';
 import colors from '../../styles/colors';
 
 export type StepStatus = 'completed' | 'active' | 'upcoming';
@@ -17,6 +17,37 @@ interface ProgressStepperProps {
 
 const CIRCLE_SIZE = 24;
 const ACTIVE_SIZE = 16;
+
+const PulsingDot: React.FC = () => {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const opacityAnim = useRef(new Animated.Value(0.6)).current;
+
+  useEffect(() => {
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(scaleAnim, {toValue: 1.8, duration: 800, useNativeDriver: true}),
+          Animated.timing(opacityAnim, {toValue: 0, duration: 800, useNativeDriver: true}),
+        ]),
+        Animated.parallel([
+          Animated.timing(scaleAnim, {toValue: 1, duration: 0, useNativeDriver: true}),
+          Animated.timing(opacityAnim, {toValue: 0.6, duration: 0, useNativeDriver: true}),
+        ]),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, []);
+
+  return (
+    <Animated.View
+      style={[
+        styles.pulseRing,
+        {transform: [{scale: scaleAnim}], opacity: opacityAnim},
+      ]}
+    />
+  );
+};
 
 const ProgressStepper: React.FC<ProgressStepperProps> = ({steps}) => {
   return (
@@ -38,7 +69,10 @@ const ProgressStepper: React.FC<ProgressStepperProps> = ({steps}) => {
                   </View>
                 )}
                 {step.status === 'active' && (
-                  <View style={[styles.circle, styles.circleActive]} />
+                  <View style={styles.activeContainer}>
+                    <PulsingDot />
+                    <View style={[styles.circle, styles.circleActive]} />
+                  </View>
                 )}
                 {step.status === 'upcoming' && (
                   <View style={[styles.circle, styles.circleUpcoming]} />
@@ -98,7 +132,20 @@ const styles = StyleSheet.create({
   circleCompleted: {
     backgroundColor: colors.accent,
   },
+  activeContainer: {
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   circleActive: {
+    width: ACTIVE_SIZE,
+    height: ACTIVE_SIZE,
+    borderRadius: ACTIVE_SIZE / 2,
+    backgroundColor: colors.accent,
+  },
+  pulseRing: {
+    position: 'absolute',
     width: ACTIVE_SIZE,
     height: ACTIVE_SIZE,
     borderRadius: ACTIVE_SIZE / 2,

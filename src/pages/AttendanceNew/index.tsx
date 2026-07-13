@@ -3,6 +3,7 @@ import {View, Text, TouchableOpacity, StyleSheet, ScrollView, StatusBar} from 'r
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from '@expo/vector-icons/Feather';
 import BottomTabNav from '../../component/BottomTabNav';
+import Toast from '../../component/Toast';
 import colors from '../../styles/colors';
 import moment from 'moment';
 
@@ -17,6 +18,9 @@ const HISTORY = [
 
 const AttendanceNewScreen = ({navigation}: any) => {
   const [time, setTime] = useState(moment().format('HH:mm:ss'));
+  const [checkinTime, setCheckinTime] = useState('');
+  const [checkoutTime, setCheckoutTime] = useState('');
+  const [toast, setToast] = useState({visible: false, type: 'success' as 'success' | 'error', message: ''});
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -24,6 +28,22 @@ const AttendanceNewScreen = ({navigation}: any) => {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleCheckin = () => {
+    const now = moment().format('HH:mm');
+    setCheckinTime(now);
+    setToast({visible: true, type: 'success', message: `Berhasil masuk pada ${now}`});
+  };
+
+  const handleCheckout = () => {
+    if (!checkinTime) {
+      setToast({visible: true, type: 'error', message: 'Anda belum melakukan presensi masuk'});
+      return;
+    }
+    const now = moment().format('HH:mm');
+    setCheckoutTime(now);
+    setToast({visible: true, type: 'success', message: `Berhasil keluar pada ${now}`});
+  };
 
   return (
     <View style={styles.container}>
@@ -70,15 +90,15 @@ const AttendanceNewScreen = ({navigation}: any) => {
 
         {/* Check In / Out Buttons */}
         <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.checkinButton}>
+          <TouchableOpacity style={styles.checkinButton} onPress={handleCheckin}>
             <Icon name="log-in" size={24} color={colors.white} />
             <Text style={styles.checkinText}>Masuk</Text>
-            <Text style={styles.checkinTime}>--:--</Text>
+            <Text style={styles.checkinTime}>{checkinTime || '--:--'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.checkoutButton}>
+          <TouchableOpacity style={styles.checkoutButton} onPress={handleCheckout}>
             <Icon name="log-out" size={24} color={colors.textSecondary} />
             <Text style={styles.checkoutText}>Keluar</Text>
-            <Text style={styles.checkoutTime}>09:17 PM</Text>
+            <Text style={styles.checkoutTime}>{checkoutTime || '--:--'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -136,6 +156,13 @@ const AttendanceNewScreen = ({navigation}: any) => {
         if (tab === 'leaderboard') navigation.navigate('Leaderboard');
         if (tab === 'profile') navigation.navigate('ProfileNew');
       }} />
+
+      <Toast
+        visible={toast.visible}
+        type={toast.type}
+        message={toast.message}
+        onHide={() => setToast({...toast, visible: false})}
+      />
     </View>
   );
 };

@@ -39,6 +39,7 @@ import PersonalInfoScreen from '../pages/PersonalInfo';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import colors from '../styles/colors';
 import {TouchableOpacity} from 'react-native';
+import Icons from '@expo/vector-icons/Feather';
 
 const MainStackNavigation = props => {
   const Stack = createNativeStackNavigator();
