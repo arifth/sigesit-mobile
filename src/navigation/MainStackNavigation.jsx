@@ -32,6 +32,10 @@ import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
 import HomeScreen from '../pages/Home';
 import DetailTaskNewScreen from '../pages/DetailTask';
 import LoginNewScreen from '../pages/Login';
+import ProfileNewScreen from '../pages/ProfileNew';
+import AttendanceNewScreen from '../pages/AttendanceNew';
+import LeaderboardScreen from '../pages/Leaderboard';
+import PersonalInfoScreen from '../pages/PersonalInfo';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import colors from '../styles/colors';
 import {TouchableOpacity} from 'react-native';
@@ -58,6 +62,26 @@ const MainStackNavigation = props => {
       <Stack.Screen
         name="DetailTaskNew"
         component={DetailTaskNewScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="ProfileNew"
+        component={ProfileNewScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="AttendanceNew"
+        component={AttendanceNewScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="Leaderboard"
+        component={LeaderboardScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="PersonalInfo"
+        component={PersonalInfoScreen}
         options={{headerShown: false}}
       />
       <Stack.Screen

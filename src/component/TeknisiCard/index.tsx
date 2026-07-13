@@ -50,14 +50,16 @@ const TeknisiCard: React.FC<TeknisiCardProps> = ({
         </View>
       </View>
 
-      {/* Phone button */}
-      <TouchableOpacity
-        style={styles.phoneButton}
-        onPress={handleCallPress}
-        accessibilityLabel="Call technician"
-        accessibilityRole="button">
-        <Icon name="phone" size={18} color={colors.accent} />
-      </TouchableOpacity>
+      {/* Phone button - only show if phone provided */}
+      {phone ? (
+        <TouchableOpacity
+          style={styles.phoneButton}
+          onPress={handleCallPress}
+          accessibilityLabel="Call technician"
+          accessibilityRole="button">
+          <Icon name="phone" size={18} color={colors.accent} />
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 };

@@ -106,6 +106,14 @@ const MOCK_TASKS = [
   },
 ];
 
+const getGreeting = (): string => {
+  const hour = new Date().getHours();
+  if (hour < 11) return 'Selamat Pagi';
+  if (hour < 15) return 'Selamat Siang';
+  if (hour < 18) return 'Selamat Sore';
+  return 'Selamat Malam';
+};
+
 const HomeScreen = ({navigation}: any) => {
   return (
     <View style={styles.container}>
@@ -113,22 +121,16 @@ const HomeScreen = ({navigation}: any) => {
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity accessibilityLabel="Menu" accessibilityRole="button">
-          <Icon name="menu" size={24} color={colors.textPrimary} />
-        </TouchableOpacity>
         <View style={styles.headerRight}>
           <View style={styles.connectivityDot} />
-          <TouchableOpacity
-            style={styles.bellButton}
-            accessibilityLabel="Notifications"
-            accessibilityRole="button">
-            <Icon name="bell" size={22} color={colors.textPrimary} />
-          </TouchableOpacity>
         </View>
       </View>
 
       {/* Title */}
       <View style={styles.titleSection}>
+        <Text style={styles.greeting}>{getGreeting()},</Text>
+        <Text style={styles.nameText}>Andi Saputra</Text>
+        <View style={styles.divider} />
         <Text style={styles.title}>Tugas Harian</Text>
         <Text style={styles.dateText}>
           {moment().format('dddd, DD MMM YYYY')}
@@ -181,10 +183,13 @@ const HomeScreen = ({navigation}: any) => {
         activeTab="task"
         onTabPress={tab => {
           if (tab === 'attendance') {
-            navigation.navigate('Checkin');
+            navigation.navigate('AttendanceNew');
+          }
+          if (tab === 'leaderboard') {
+            navigation.navigate('Leaderboard');
           }
           if (tab === 'profile') {
-            navigation.navigate('Profile');
+            navigation.navigate('ProfileNew');
           }
         }}
       />
@@ -199,7 +204,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingTop: 16,
@@ -226,6 +231,22 @@ const styles = StyleSheet.create({
     fontSize: RFValue(22),
     fontFamily: 'Poppins-SemiBold',
     color: colors.textPrimary,
+  },
+  greeting: {
+    fontSize: RFValue(13),
+    fontFamily: 'Poppins-Regular',
+    color: colors.textSecondary,
+    marginBottom: 2,
+  },
+  nameText: {
+    fontSize: RFValue(18),
+    fontFamily: 'Poppins-SemiBold',
+    color: colors.textPrimary,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#E2E8F0',
+    marginVertical: 16,
   },
   dateText: {
     fontSize: RFValue(12),

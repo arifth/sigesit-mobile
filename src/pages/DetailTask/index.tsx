@@ -6,6 +6,7 @@ import {
   StatusBar,
   TouchableOpacity,
   ScrollView,
+  Linking,
 } from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/Feather';
@@ -34,6 +35,7 @@ const MOCK_TASK = {
   teknisiRating: 4.8,
   teknisiRole: 'Teknisi Senior',
   teknisiPhone: '+6281234567890',
+  customerPhone: '+6281298765432',
   progressStep: 1,
   originCoord: {latitude: -6.175, longitude: 106.827},
   destCoord: {latitude: -6.2, longitude: 106.845},
@@ -135,25 +137,24 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
             <StatusBadge status="pending" label="Sedang Berjalan" />
           </View>
 
-          {/* Company Name */}
-          <Text style={styles.companyName}>{task.companyName}</Text>
+          {/* Company Name + Call Customer */}
+          <View style={styles.companyRow}>
+            <Text style={styles.companyName}>{task.companyName}</Text>
+            <TouchableOpacity
+              style={styles.callButton}
+              onPress={() => Linking.openURL(`tel:${task.customerPhone || task.teknisiPhone}`)}>
+              <Icon name="phone" size={16} color={colors.accent} />
+            </TouchableOpacity>
+          </View>
 
-          {/* Info Cards Row */}
+          {/* Info Card - Tipe Tugas only (full width) */}
           <View style={styles.infoCardRow}>
-            <View style={styles.infoCardWrapper}>
+            <View style={{flex: 1}}>
               <InfoCard
                 label="TIPE TUGAS"
                 value={task.taskType}
                 subValue={task.errorCode}
                 subValueColor={colors.dangerNew}
-              />
-            </View>
-            <View style={styles.infoCardWrapper}>
-              <InfoCard
-                label="ESTIMASI KEDATANGAN"
-                value={task.estimatedArrival}
-                subValue={task.remainingDistance}
-                valueSize="large"
               />
             </View>
           </View>
@@ -183,7 +184,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
             name={task.teknisiName}
             rating={task.teknisiRating}
             role={task.teknisiRole}
-            phone={task.teknisiPhone}
+            phone=""
             avatarUri={task.teknisiAvatar}
           />
         </ScrollView>
@@ -268,6 +269,22 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-SemiBold',
     color: colors.navy,
     marginBottom: 12,
+    flex: 1,
+  },
+  companyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  callButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
   },
   infoCardRow: {
     flexDirection: 'row',
