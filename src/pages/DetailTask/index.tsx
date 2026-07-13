@@ -113,13 +113,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
           onPress={() => navigation.goBack()}
           accessibilityLabel="Back"
           accessibilityRole="button">
-          <Icon name="menu" size={24} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>SIGESIT</Text>
-        <TouchableOpacity
-          accessibilityLabel="Notifications"
-          accessibilityRole="button">
-          <Icon name="bell" size={22} color={colors.textPrimary} />
+          <Icon name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -225,14 +219,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 44,
     left: 16,
-    right: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.white,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    borderRadius: 10,
+    padding: 10,
     elevation: 4,
     shadowColor: colors.black,
     shadowOffset: {width: 0, height: 2},

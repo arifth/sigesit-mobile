@@ -129,7 +129,7 @@ const HomeScreen = ({navigation}: any) => {
 
       {/* Title */}
       <View style={styles.titleSection}>
-        <Text style={styles.title}>Daily Task</Text>
+        <Text style={styles.title}>Tugas Harian</Text>
         <Text style={styles.dateText}>
           {moment().format('dddd, DD MMM YYYY')}
         </Text>

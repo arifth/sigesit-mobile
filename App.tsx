@@ -1,5 +1,6 @@
 import React from 'react';
 import {LogBox} from 'react-native';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import AppNavigation from './src/navigation';
 import {Provider} from 'react-redux';
 import store from './src/store/store';
@@ -15,9 +16,11 @@ const App = () => {
   }
 
   return (
-    <Provider store={store}>
-      <AppNavigation />
-    </Provider>
+    <GestureHandlerRootView style={{flex: 1}}>
+      <Provider store={store}>
+        <AppNavigation />
+      </Provider>
+    </GestureHandlerRootView>
   );
 };
 

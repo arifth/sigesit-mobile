@@ -12,9 +12,9 @@ interface BottomTabNavProps {
 }
 
 const TAB_CONFIG: Array<{name: TabName; icon: string; label: string}> = [
-  {name: 'task', icon: 'file-text', label: 'Task'},
-  {name: 'attendance', icon: 'calendar', label: 'Attendance'},
-  {name: 'profile', icon: 'user', label: 'Profile'},
+  {name: 'task', icon: 'file-text', label: 'Tugas'},
+  {name: 'attendance', icon: 'calendar', label: 'Presensi'},
+  {name: 'profile', icon: 'user', label: 'Profil'},
 ];
 
 const BottomTabNav: React.FC<BottomTabNavProps> = ({activeTab, onTabPress}) => {

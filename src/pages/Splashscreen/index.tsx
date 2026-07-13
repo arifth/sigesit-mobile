@@ -13,9 +13,9 @@ const SplashScreen = ({navigation}: any) => {
         duration: 800,
         useNativeDriver: true,
       }).start(() => {
-        navigation.replace('Home');
+        navigation.replace('LoginNew');
       });
-    }, 2000);
+    }, 4000);
 
     return () => clearTimeout(timer);
   }, []);
@@ -35,20 +35,20 @@ const SplashScreen = ({navigation}: any) => {
 
         {/* Subtitle */}
         <Text style={styles.subtitle}>
-          Integrated Photocopier Repair{'\n'}Information System
+          Sistem Informasi Gangguan Kerusakan{'\n'}Mesin Fotocopy Terpadu
         </Text>
 
         {/* Separator + Loading */}
         <View style={styles.loadingSection}>
           <View style={styles.separator} />
-          <Text style={styles.loadingText}>S Y S T E M   I N I T I A L I Z I N G</Text>
+          <Text style={styles.loadingText}>S I S T E M   M E M U A T</Text>
         </View>
       </View>
 
       {/* Footer */}
       <View style={styles.footer}>
         <View style={styles.footerLine} />
-        <Text style={styles.footerText}>DIGITAL SERVICE NODE</Text>
+        <Text style={styles.footerText}>LAYANAN SERVIS DIGITAL</Text>
         <View style={styles.footerLine} />
       </View>
     </Animated.View>

@@ -16,71 +16,76 @@ interface ProgressStepperProps {
 }
 
 const CIRCLE_SIZE = 24;
+const ACTIVE_SIZE = 16;
 
 const ProgressStepper: React.FC<ProgressStepperProps> = ({steps}) => {
   return (
     <View style={styles.container}>
-      {steps.map((step, index) => {
-        const isLast = index === steps.length - 1;
-        const nextStep = steps[index + 1];
-        const lineColor =
-          step.status === 'completed' && nextStep?.status !== 'upcoming'
-            ? colors.accent
-            : colors.gray4;
+      {/* Circles + Lines row */}
+      <View style={styles.row}>
+        {steps.map((step, index) => {
+          const isLast = index === steps.length - 1;
+          const lineColor =
+            step.status === 'completed' ? colors.accent : colors.gray4;
 
-        return (
-          <View key={index} style={styles.stepWrapper}>
-            <View style={styles.stepRow}>
+          return (
+            <React.Fragment key={index}>
               {/* Circle */}
-              {step.status === 'completed' && (
-                <View style={[styles.circle, styles.circleCompleted]}>
-                  <Icon name="check" size={14} color={colors.white} />
-                </View>
-              )}
-              {step.status === 'active' && (
-                <View style={[styles.circle, styles.circleActive]} />
-              )}
-              {step.status === 'upcoming' && (
-                <View style={[styles.circle, styles.circleUpcoming]} />
-              )}
+              <View style={styles.circleContainer}>
+                {step.status === 'completed' && (
+                  <View style={[styles.circle, styles.circleCompleted]}>
+                    <Icon name="check" size={12} color={colors.white} />
+                  </View>
+                )}
+                {step.status === 'active' && (
+                  <View style={[styles.circle, styles.circleActive]} />
+                )}
+                {step.status === 'upcoming' && (
+                  <View style={[styles.circle, styles.circleUpcoming]} />
+                )}
+              </View>
 
-              {/* Connecting line */}
+              {/* Line between circles */}
               {!isLast && (
-                <View
-                  style={[styles.line, {backgroundColor: lineColor}]}
-                />
+                <View style={[styles.line, {backgroundColor: lineColor}]} />
               )}
-            </View>
-            {/* Label */}
+            </React.Fragment>
+          );
+        })}
+      </View>
+
+      {/* Labels row */}
+      <View style={styles.labelsRow}>
+        {steps.map((step, index) => (
+          <View key={index} style={styles.labelWrapper}>
             <Text
               style={[
                 styles.label,
                 step.status === 'upcoming' && styles.labelUpcoming,
+                step.status === 'active' && styles.labelActive,
               ]}
               numberOfLines={1}>
               {step.label}
             </Text>
           </View>
-        );
-      })}
+        ))}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    paddingHorizontal: 8,
   },
-  stepWrapper: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  stepRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '100%',
+  },
+  circleContainer: {
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   circle: {
@@ -94,10 +99,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   circleActive: {
+    width: ACTIVE_SIZE,
+    height: ACTIVE_SIZE,
+    borderRadius: ACTIVE_SIZE / 2,
     backgroundColor: colors.accent,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
   },
   circleUpcoming: {
     backgroundColor: 'transparent',
@@ -107,14 +112,24 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 2,
-    marginHorizontal: 4,
+  },
+  labelsRow: {
+    flexDirection: 'row',
+    marginTop: 8,
+  },
+  labelWrapper: {
+    flex: 1,
+    alignItems: 'center',
   },
   label: {
     fontSize: RFValue(8),
     fontFamily: 'Poppins-Regular',
     color: colors.textPrimary,
-    marginTop: 6,
     textAlign: 'center',
+  },
+  labelActive: {
+    fontFamily: 'Poppins-SemiBold',
+    color: colors.accent,
   },
   labelUpcoming: {
     color: colors.textSecondary,

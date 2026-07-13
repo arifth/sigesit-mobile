@@ -31,6 +31,7 @@ import barcodeScreen from '../pages/Client/Barcode';
 import TrackingScreen from '../pages/Client/ListPerbaikan/Tracking';
 import HomeScreen from '../pages/Home';
 import DetailTaskNewScreen from '../pages/DetailTask';
+import LoginNewScreen from '../pages/Login';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import colors from '../styles/colors';
 import {TouchableOpacity} from 'react-native';
@@ -38,7 +39,17 @@ import {TouchableOpacity} from 'react-native';
 const MainStackNavigation = props => {
   const Stack = createNativeStackNavigator();
   return (
-    <Stack.Navigator initialRouteName={'Home'}>
+    <Stack.Navigator initialRouteName={'Splash'}>
+      <Stack.Screen
+        name="Splash"
+        component={Splashscreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="LoginNew"
+        component={LoginNewScreen}
+        options={{headerShown: false}}
+      />
       <Stack.Screen
         name="Home"
         component={HomeScreen}
