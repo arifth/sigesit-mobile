@@ -1,0 +1,279 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
+import {RFValue} from 'react-native-responsive-fontsize';
+import Icon from 'react-native-vector-icons/Feather';
+import moment from 'moment';
+import TaskCard from '../../component/TaskCard';
+import BottomTabNav from '../../component/BottomTabNav';
+import colors from '../../styles/colors';
+
+// Mock data for development
+const MOCK_TASKS = [
+  {
+    id: '1',
+    companyName: 'PT. Cahaya Abadi',
+    address: 'Jl. Sudirman No. 45, Jakarta Pusat',
+    status: 'waiting' as const,
+    targetTime: '2.5h',
+    remainingTime: '1.2h',
+    isExceedingTarget: false,
+    taskType: 'Perbaikan Mesin Fotokopi',
+    errorCode: 'Error 301',
+    estimatedArrival: '15 menit',
+    remainingDistance: '1.2 km tersisa',
+    machineName: 'Canon imageRUNNER 2625i',
+    machineSerial: 'SN: 4410-A',
+    teknisiName: 'Andi Saputra',
+    teknisiRating: 4.8,
+    teknisiRole: 'Teknisi Senior',
+    teknisiPhone: '+6281234567890',
+    progressStep: 1,
+    originCoord: {latitude: -6.175, longitude: 106.827},
+    destCoord: {latitude: -6.2, longitude: 106.845},
+  },
+  {
+    id: '2',
+    companyName: 'Digital Solutions Ltd',
+    address: 'Kuningan City Tower 2, 12th Floor',
+    status: 'pending' as const,
+    targetTime: '2.5h',
+    travelTime: '45 min',
+    isExceedingTarget: true,
+    taskType: 'Maintenance Printer',
+    errorCode: 'Error 102',
+    estimatedArrival: '30 menit',
+    remainingDistance: '3.5 km tersisa',
+    machineName: 'HP LaserJet Pro M404dn',
+    machineSerial: 'SN: 7720-B',
+    teknisiName: 'Budi Hartono',
+    teknisiRating: 4.5,
+    teknisiRole: 'Teknisi',
+    teknisiPhone: '+6281234567891',
+    progressStep: 0,
+    originCoord: {latitude: -6.175, longitude: 106.827},
+    destCoord: {latitude: -6.22, longitude: 106.85},
+  },
+  {
+    id: '3',
+    companyName: 'Global Logistics',
+    address: 'Kawasan Industri Pulogadung Blok C',
+    status: 'repeat' as const,
+    targetTime: '3h',
+    previousVisitInfo: 'Previous visit: 2 days ago',
+    isExceedingTarget: false,
+    taskType: 'Perbaikan Mesin Fotokopi',
+    errorCode: 'Error 501',
+    estimatedArrival: '12 menit',
+    remainingDistance: '0.8 km tersisa',
+    machineName: 'Ricoh MP C3004',
+    machineSerial: 'SN: 8820-X',
+    teknisiName: 'Andi Saputra',
+    teknisiRating: 4.8,
+    teknisiRole: 'Teknisi Senior',
+    teknisiPhone: '+6281234567890',
+    progressStep: 2,
+    originCoord: {latitude: -6.175, longitude: 106.827},
+    destCoord: {latitude: -6.19, longitude: 106.84},
+  },
+  {
+    id: '4',
+    companyName: 'Tech Hub Office',
+    address: 'Gading Serpong, Tangerang',
+    status: 'done' as const,
+    targetTime: '2h',
+    completedTime: '10:30 AM',
+    responseTime: '1.8h',
+    isExceedingTarget: false,
+    taskType: 'Instalasi Printer Baru',
+    estimatedArrival: '-',
+    remainingDistance: '-',
+    machineName: 'Epson L3210',
+    machineSerial: 'SN: 3301-C',
+    teknisiName: 'Andi Saputra',
+    teknisiRating: 4.8,
+    teknisiRole: 'Teknisi Senior',
+    teknisiPhone: '+6281234567890',
+    progressStep: 3,
+    originCoord: {latitude: -6.175, longitude: 106.827},
+    destCoord: {latitude: -6.21, longitude: 106.83},
+  },
+];
+
+const HomeScreen = ({navigation}: any) => {
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity accessibilityLabel="Menu" accessibilityRole="button">
+          <Icon name="menu" size={24} color={colors.textPrimary} />
+        </TouchableOpacity>
+        <View style={styles.headerRight}>
+          <View style={styles.connectivityDot} />
+          <TouchableOpacity
+            style={styles.bellButton}
+            accessibilityLabel="Notifications"
+            accessibilityRole="button">
+            <Icon name="bell" size={22} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Title */}
+      <View style={styles.titleSection}>
+        <Text style={styles.title}>Daily Task</Text>
+        <Text style={styles.dateText}>
+          {moment().format('dddd, DD MMM YYYY')}
+        </Text>
+      </View>
+
+      {/* Task List */}
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        {MOCK_TASKS.length === 0 ? (
+          <Text style={styles.emptyText}>Tidak ada tugas hari ini</Text>
+        ) : (
+          MOCK_TASKS.map(task => (
+            <TaskCard
+              key={task.id}
+              companyName={task.companyName}
+              address={task.address}
+              status={task.status}
+              targetTime={task.targetTime}
+              remainingTime={task.remainingTime}
+              completedTime={task.completedTime}
+              responseTime={task.responseTime}
+              travelTime={task.travelTime}
+              isExceedingTarget={task.isExceedingTarget}
+              previousVisitInfo={task.previousVisitInfo}
+              onActionPress={() => navigation.navigate('DetailTaskNew', {task})}
+            />
+          ))
+        )}
+      </ScrollView>
+
+      {/* FAB - TODO: Show only for role 'teknisi' or 'admin' */}
+      {/* Uncomment when RBAC is implemented:
+      {(userRole === 'teknisi' || userRole === 'admin') && (
+        <TouchableOpacity
+          style={styles.fab}
+          activeOpacity={0.8}
+          accessibilityLabel="Input New Task"
+          accessibilityRole="button">
+          <Icon name="plus" size={18} color={colors.white} style={styles.fabIcon} />
+          <Text style={styles.fabText}>Input New Task</Text>
+        </TouchableOpacity>
+      )}
+      */}
+
+      {/* Bottom Tab */}
+      <BottomTabNav
+        activeTab="task"
+        onTabPress={tab => {
+          if (tab === 'attendance') {
+            navigation.navigate('Checkin');
+          }
+          if (tab === 'profile') {
+            navigation.navigate('Profile');
+          }
+        }}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  connectivityDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.successNew,
+  },
+  bellButton: {
+    marginLeft: 16,
+  },
+  titleSection: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+  },
+  title: {
+    fontSize: RFValue(22),
+    fontFamily: 'Poppins-SemiBold',
+    color: colors.textPrimary,
+  },
+  dateText: {
+    fontSize: RFValue(12),
+    fontFamily: 'Poppins-Regular',
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  scrollView: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  scrollContent: {
+    paddingBottom: 80,
+  },
+  emptyText: {
+    textAlign: 'center',
+    fontSize: RFValue(14),
+    fontFamily: 'Poppins-Regular',
+    color: colors.textSecondary,
+    marginTop: 40,
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 70,
+    alignSelf: 'center',
+    backgroundColor: colors.navy,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 25,
+    elevation: 4,
+    shadowColor: colors.black,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  fabDisabled: {
+    opacity: 0.4,
+  },
+  fabIcon: {
+    marginRight: 6,
+  },
+  fabText: {
+    fontSize: RFValue(13),
+    fontFamily: 'Poppins-SemiBold',
+    color: colors.white,
+  },
+});
+
+export default HomeScreen;

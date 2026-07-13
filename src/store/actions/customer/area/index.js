@@ -1,11 +1,11 @@
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {GET_AREA, GET_AREA_ERROR} from './types';
 
 export const areaAction = () => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/area`, {
+      .get(`${ENV.APP_ENV}/v1/area`, {
         // headers: {
         //   Authorization: 'Bearer ' + token,
         //   Accept: 'application/json',

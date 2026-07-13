@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Dimensions,
   Image,
-  PermissionsAndroid,
 } from 'react-native';
 import colors from '../../styles/colors';
 import {taskAction} from '../../store/actions/teknisi/task';

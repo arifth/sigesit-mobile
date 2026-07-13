@@ -11,7 +11,7 @@ import {
 import colors from '../../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../config/env';
 import {connect, useSelector, useDispatch} from 'react-redux';
 import {logoutAction} from '../../store/actions/customer/auth';
 import {useIsFocused} from '@react-navigation/native';
@@ -56,7 +56,7 @@ const ProfileScreen = ({navigation, logoutAction, route}) => {
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',

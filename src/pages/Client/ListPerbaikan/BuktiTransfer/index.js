@@ -8,7 +8,7 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
-import {launchImageLibrary} from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 import colors from '../../../../styles/colors';
 import {RFValue} from 'react-native-responsive-fontsize';
 import FormInputPrimaryComp from '../../../../component/FormInputComp';
@@ -39,33 +39,20 @@ const BuktiTransferScreen = ({navigation, kirimTransferAction, route}) => {
     getDataLogin();
   }, []);
 
-  const chooseFile = () => {
-    let options = {
-      mediaType: 'photo',
-      maxWidth: 300,
-      maxHeight: 550,
-      quality: 1,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        //('User cancelled camera picker');
-        return;
-      } else if (response.errorCode == 'camera_unavailable') {
-        Alert.alert('Camera not available on device');
-        return;
-      } else if (response.errorCode == 'permission') {
-        Alert.alert('Permission not satisfied');
-        return;
-      } else if (response.errorCode == 'others') {
-        Alert.alert(response.errorMessage);
-        return;
-      }
+  const chooseFile = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
       if (imagePayment.length > 0) {
         Alert.alert('Peringatan', 'Maks 1 Foto');
       } else {
-        setImagePayment(imagePayment.concat(response.assets[0].uri));
+        setImagePayment(imagePayment.concat(result.assets[0].uri));
       }
-    });
+    }
   };
 
   const handleKirimPayment = () => {

@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {View, Text, Image, FlatList, Dimensions, Alert} from 'react-native';
 import colors from '../../../styles/colors';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../config/env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import {RFValue} from 'react-native-responsive-fontsize';
@@ -28,7 +28,7 @@ const HistoryAbsenScreen = ({navigation}) => {
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -46,7 +46,7 @@ const HistoryAbsenScreen = ({navigation}) => {
 
   const historyAbsensi = (id, token) => {
     axios
-      .get(`${APP_ENV}/v1/attendance?userId=${id}`, {
+      .get(`${ENV.APP_ENV}/v1/attendance?userId=${id}`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,

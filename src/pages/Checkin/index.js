@@ -5,17 +5,15 @@ import {
   Image,
   Dimensions,
   TouchableOpacity,
-  PermissionsAndroid,
   Alert,
 } from 'react-native';
 import colors from '../../styles/colors';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../config/env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
-import Geolocation from 'react-native-geolocation-service';
+import * as Location from 'expo-location';
 import Geocoder from 'react-native-geocoding';
-import Permissions from 'react-native-permissions';
 import LoadingComp from '../../component/LoadingComp';
 
 const CheckinScreen = ({navigation}) => {
@@ -41,67 +39,46 @@ const CheckinScreen = ({navigation}) => {
       }
     }
     getDataLogin();
-    getLocation();
     handleUserLocation();
   }, []);
 
-  const getLocation = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Example App',
-          message: 'Example App access to your location ',
-        },
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('You can use the location');
-        // Alert.alert('You can use the location');
-      } else {
-        console.log('location permission denied');
-        // Alert.alert('Location permission denied');
-      }
-    } catch (err) {
-      console.warn(err);
-    }
-  };
-
   const handleUserLocation = async () => {
     try {
-      Geolocation.getCurrentPosition(
-        async position => {
-          const region = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            latitudeDelta: 0.0092,
-            longitudeDelta: 0.0081,
-          };
-          console.log(region, 'region');
-          setLongitude(region.longitude);
-          setLatitude(region.latitude);
-          console.log(latitude);
-          Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
-          Geocoder.from({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          })
-            .then(addressJson => {
-              const _location = addressJson.results[0].formatted_address;
-              setState({
-                markerDescription: _location,
-              });
-            })
-            .catch(error => console.log('err geo', error));
-          setTimeout(() => {
-            // this.map.animateToRegion(region);
-            mapRef.current?.animateToRegion(region);
-          }, 10);
-        },
-        error => {
-          console.log(error, 'error nih guys');
-        },
-        {enableHighAccuracy: false, timeout: 3000, maximumAge: 1000},
-      );
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('location permission denied');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const region = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        latitudeDelta: 0.0092,
+        longitudeDelta: 0.0081,
+      };
+      console.log(region, 'region');
+      setLongitude(region.longitude);
+      setLatitude(region.latitude);
+      console.log(latitude);
+      Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+      Geocoder.from({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      })
+        .then(addressJson => {
+          const _location = addressJson.results[0].formatted_address;
+          setState({
+            markerDescription: _location,
+          });
+        })
+        .catch(error => console.log('err geo', error));
+      setTimeout(() => {
+        mapRef.current?.animateToRegion(region);
+      }, 10);
     } catch (error) {
       console.log(error, 'gagal berubah');
     }
@@ -122,7 +99,7 @@ const CheckinScreen = ({navigation}) => {
     };
 
     axios
-      .post(`${APP_ENV}/v1/attendance/in`, data, {
+      .post(`${ENV.APP_ENV}/v1/attendance/in`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -153,7 +130,7 @@ const CheckinScreen = ({navigation}) => {
     };
     console.log(data, 'data');
     axios
-      .post(`${APP_ENV}/v1/attendance/out`, data, {
+      .post(`${ENV.APP_ENV}/v1/attendance/out`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -172,7 +149,7 @@ const CheckinScreen = ({navigation}) => {
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',

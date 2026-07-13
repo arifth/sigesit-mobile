@@ -4,7 +4,7 @@ import {View, Text, ScrollView, Image} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import ButtonPrimaryComp from '../../../../component/ButtonPrimaryComp';
 import colors from '../../../../styles/colors';
-import StarRating from 'react-native-star-rating';
+import StarRating from 'react-native-star-rating-widget';
 import {detailPerbaikanAction} from '../../../../store/actions/customer/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSelector, connect} from 'react-redux';
@@ -70,18 +70,12 @@ const DetailPerbaikan = ({route, navigation, detailPerbaikanAction}) => {
                 marginVertical: 16,
               }}>
               <StarRating
-                disabled={true}
-                emptyStar={'star'}
-                fullStar={'star'}
-                halfStar={'star-half-empty'}
-                iconSet={'FontAwesome'}
+                rating={detail_service?.rating || 0}
+                onChange={() => {}}
                 maxStars={5}
-                required={true}
-                fullStarColor={colors.yellow}
-                emptyStarColor={colors.gray}
-                rating={detail_service?.rating}
-                buttonStyle={{marginHorizontal: 5}}
-                selectedStar={rating => setRate(rating)}
+                starSize={32}
+                color={colors.yellow}
+                enableHalfStar={false}
               />
             </View>
           </View>

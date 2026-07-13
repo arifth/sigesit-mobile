@@ -9,7 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import colors from '../../../styles/colors';
-import QRCodeScanner from 'react-native-qrcode-scanner';
+import {CameraView, useCameraPermissions} from 'expo-camera';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
 import ButtonPrimaryComp from '../../../component/ButtonPrimaryComp';
@@ -21,9 +21,8 @@ import {
 } from '../../../store/actions/customer/mesin';
 import {profileAction} from '../../../store/actions/customer/profile';
 import moment from 'moment/moment';
-import {RNCamera} from 'react-native-camera';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../config/env';
 
 const ScanAddMesinScreen = ({
   navigation,
@@ -41,6 +40,8 @@ const ScanAddMesinScreen = ({
   const [machineID, setMachineID] = useState('');
   const [brand, setBrand] = useState('');
   const [type, setType] = useState('');
+  const [scanned, setScanned] = useState(false);
+  const [permission, requestPermission] = useCameraPermissions();
 
   useEffect(() => {
     async function getDataLogin() {
@@ -58,7 +59,7 @@ const ScanAddMesinScreen = ({
   // on succsess
   const onSuccess = e => {
     axios
-      .get(`${APP_ENV}/v1/machine/by?machineId=${e.data}`, {
+      .get(`${ENV.APP_ENV}/v1/machine/by?machineId=${e.data}`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -77,6 +78,14 @@ const ScanAddMesinScreen = ({
       });
   };
 
+  const handleBarCodeScanned = result => {
+    if (scanned) return;
+    setScanned(true);
+    onSuccess({data: result.data});
+    // Reset after 1 second (like reactivateTimeout)
+    setTimeout(() => setScanned(false), 1000);
+  };
+
   // user
   const getUser = token => {
     profileAction(token);
@@ -89,10 +98,10 @@ const ScanAddMesinScreen = ({
       customerId: customerID,
     };
     console.log(mesinID);
-    console.log(`${APP_ENV}/v1/machine/${mesinID}`, 'berhasil post');
+    console.log(`${ENV.APP_ENV}/v1/machine/${mesinID}`, 'berhasil post');
     // postListMesinAction(data, mesinID, token, navigation);
     axios
-      .post(`${APP_ENV}/v1/machine/${mesinID}`, data, {
+      .post(`${ENV.APP_ENV}/v1/machine/${mesinID}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -114,14 +123,27 @@ const ScanAddMesinScreen = ({
       <LoadingComp loading={loading} />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{height: 350, backgroundColor: 'black'}}>
-          <QRCodeScanner
-            reactivate={true}
-            reactivateTimeout={1000}
-            // flashMode={RNCamera.Constants.FlashMode.torch}
-            showMarker={true}
-            cameraStyle={{height: 150}}
-            onRead={onSuccess}
-          />
+          {!permission?.granted ? (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text style={{color: colors.white, marginBottom: 10}}>
+                Camera permission required
+              </Text>
+              <TouchableOpacity onPress={requestPermission}>
+                <Text style={{color: colors.primary}}>Grant Permission</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <CameraView
+              style={{flex: 1}}
+              barcodeScannerSettings={{barcodeTypes: ['qr']}}
+              onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+            />
+          )}
         </View>
         <View
           style={{flex: 1, marginTop: Dimensions.get('screen').height * 0.09}}>

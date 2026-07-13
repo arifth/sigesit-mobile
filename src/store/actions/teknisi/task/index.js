@@ -11,13 +11,13 @@ import {
   START_TASK_ERROR,
 } from './types';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {Alert} from 'react-native';
 
 export const taskAction = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/my-task/technician`, {
+      .get(`${ENV.APP_ENV}/v1/my-task/technician`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -50,7 +50,7 @@ export const startTaskAction = (token, id, data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -83,7 +83,7 @@ export const checkinTaskAction = (token, id, data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -116,7 +116,7 @@ export const reportTaskAction = (token, id, data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -150,7 +150,7 @@ export const checkoutTaskAction = (token, id, data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,

@@ -11,7 +11,7 @@ import {
   VERIFIKASI_OTP,
   VERIFIKASI_OTP_ERROR,
 } from './types';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {Alert} from 'react-native';
 
 // save data login
@@ -34,7 +34,7 @@ export const loginAction = (data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/login`, data)
+      .post(`${ENV.APP_ENV}/v1/login`, data)
       .then(res => {
         dispatch({
           type: POST_LOGIN,
@@ -73,7 +73,7 @@ export const registerAction = (data, navigation) => {
       loading: true,
     });
     axios
-      .post(`${APP_ENV}/v1/register`, data)
+      .post(`${ENV.APP_ENV}/v1/register`, data)
       .then(res => {
         dispatch({
           type: POST_REGISTER,
@@ -101,7 +101,7 @@ export const verifikasiOTPAction = (data, navigation) => {
       loading: true,
     });
     axios
-      .post(`${APP_ENV}/v1/verify-email`, data)
+      .post(`${ENV.APP_ENV}/v1/verify-email`, data)
       .then(res => {
         dispatch({
           type: VERIFIKASI_OTP,
@@ -129,7 +129,7 @@ export const verifikasiResendOTPAction = (data, navigation) => {
       loading: true,
     });
     axios
-      .post(`${APP_ENV}/v1/resend-otp`, data)
+      .post(`${ENV.APP_ENV}/v1/resend-otp`, data)
       .then(res => {
         dispatch({
           type: RESEND_OTP,

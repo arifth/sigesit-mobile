@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import FormInputPrimaryComp from '../component/FormInputComp';
 import colors from '../styles/colors';
-import {BottomSheet} from 'react-native-elements';
+import {BottomSheet} from '@rneui/themed';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icons from 'react-native-vector-icons/Feather';
 import {connect, useSelector} from 'react-redux';

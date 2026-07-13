@@ -2,7 +2,6 @@ import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
-  PermissionsAndroid,
   TouchableOpacity,
   Dimensions,
   StyleSheet,
@@ -11,9 +10,8 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import * as Location from 'expo-location';
 import Geocoder from 'react-native-geocoding';
-import Permissions from 'react-native-permissions';
 import MapViewDirections from 'react-native-maps-directions';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import AsyncStorage from '@react-native-async-storage/async-storage';

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import colors from '../../../../styles/colors';
 import Icons from 'react-native-vector-icons/Feather';
-import {launchImageLibrary} from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 import FormInputPrimaryComp from '../../../../component/FormInputComp';
 import {RFValue} from 'react-native-responsive-fontsize';
 import ButtonPrimaryComp from '../../../../component/ButtonPrimaryComp';
@@ -24,7 +24,7 @@ import {profileAction} from '../../../../store/actions/customer/profile';
 import {connect, useSelector} from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoadingComp from '../../../../component/LoadingComp';
-import {BottomSheet} from 'react-native-elements';
+import {BottomSheet} from '@rneui/themed';
 
 const TambahPerbaikanScreen = ({
   navigation,
@@ -68,33 +68,20 @@ const TambahPerbaikanScreen = ({
     mesinCategoryAction(token);
   };
 
-  const chooseFile = () => {
-    let options = {
-      mediaType: 'photo',
-      maxWidth: 300,
-      maxHeight: 550,
-      quality: 1,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        //('User cancelled camera picker');
-        return;
-      } else if (response.errorCode == 'camera_unavailable') {
-        Alert.alert('Camera not available on device');
-        return;
-      } else if (response.errorCode == 'permission') {
-        Alert.alert('Permission not satisfied');
-        return;
-      } else if (response.errorCode == 'others') {
-        Alert.alert(response.errorMessage);
-        return;
-      }
+  const chooseFile = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
       if (imageMesin.length > 2) {
         Alert.alert('Peringatan', 'Maks 3 Foto');
       } else {
-        setImageMesin(imageMesin.concat(response.assets[0].uri));
+        setImageMesin(imageMesin.concat(result.assets[0].uri));
       }
-    });
+    }
   };
 
   const deleteImage = i => {

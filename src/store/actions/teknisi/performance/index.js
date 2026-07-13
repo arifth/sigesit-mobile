@@ -1,13 +1,13 @@
 import {GET_PROFILE_ERROR} from '../../customer/profile/types';
 import {GET_PERFORMANCE, GET_PERFORMANCE_ERROR} from './types';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {Alert} from 'react-native';
 
 export const getPerformance = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/peformance`, {
+      .get(`${ENV.APP_ENV}/v1/peformance`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,

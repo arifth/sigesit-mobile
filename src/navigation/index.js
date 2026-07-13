@@ -4,7 +4,7 @@ import {Alert} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV, URL_SOCKET} from '@env';
+import {ENV} from '../config/env';
 
 import Splashscreen from '../pages/Splashscreen';
 import {useDispatch} from 'react-redux';
@@ -40,7 +40,7 @@ const AppNavigation = props => {
 
   const checkAuth = () => {
     axios
-      .get(`${APP_ENV}/v1/check-auth`, {
+      .get(`${ENV.APP_ENV}/v1/check-auth`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -64,27 +64,6 @@ const AppNavigation = props => {
         });
       });
   };
-
-  // useEffect(() => {
-  //   getToken();
-  //   checkAuth();
-
-  // socket
-  // const newSocket = io(URL_SOCKET, {
-  //   path: '/live-tracking/v1',
-  // });
-  // dispatch(connectToSocket(newSocket));
-  // setTimeout(() => {
-  //   setLoading(!loading);
-  // }, 4000);
-  // return () => {
-  //   newSocket.close();
-  // };
-  // }, []);
-
-  // if (loading) {
-  //   return <Splashscreen />;
-  // }
 
   return (
     <NavigationContainer>

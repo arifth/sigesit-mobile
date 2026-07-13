@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {
   DETAIL_SERVICE,
   DETAIL_SERVICE_ERROR,
@@ -30,7 +30,7 @@ export const postListMesinAction = (data, id, token, navigation) => {
       loading: true,
     });
     axios
-      .post(`${APP_ENV}/v1/machine/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/machine/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -61,7 +61,7 @@ export const postListMesinAction = (data, id, token, navigation) => {
 export const listMesinAction = (id, token) => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/machine/by?machineId=${id}`, {
+      .get(`${ENV.APP_ENV}/v1/machine/by?machineId=${id}`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -89,7 +89,7 @@ export const listMesinAction = (id, token) => {
 export const mesinCategoryAction = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/machine-category`, {
+      .get(`${ENV.APP_ENV}/v1/machine-category`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -121,7 +121,7 @@ export const postPerbaikanMesin = (data, token, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task`, data, {
+      .post(`${ENV.APP_ENV}/v1/task`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -150,7 +150,7 @@ export const postPerbaikanMesin = (data, token, navigation) => {
 export const serviceRecordMesinAction = (id, token) => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/machine/by?id=${id}`, {
+      .get(`${ENV.APP_ENV}/v1/machine/by?id=${id}`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -177,7 +177,7 @@ export const serviceRecordMesinAction = (id, token) => {
 export const perbaikanMesinAction = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/my-task/customer`, {
+      .get(`${ENV.APP_ENV}/v1/my-task/customer`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -204,7 +204,7 @@ export const perbaikanMesinAction = token => {
 export const detailPerbaikanAction = (id, token) => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/task/${id}`, {
+      .get(`${ENV.APP_ENV}/v1/task/${id}`, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -237,7 +237,7 @@ export const kirimTransferAction = (id, token, data, navigation) => {
     });
 
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -271,7 +271,7 @@ export const rateAction = (id, token, data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/task/${id}`, data, {
+      .post(`${ENV.APP_ENV}/v1/task/${id}`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,

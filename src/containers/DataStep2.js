@@ -7,21 +7,19 @@ import {
   Dimensions,
   FlatList,
   ScrollView,
-  PermissionsAndroid,
 } from 'react-native';
 import colors from '../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icons from 'react-native-vector-icons/Feather';
 import FormInputPrimaryComp from '../component/FormInputComp';
 import LoadingComp from '../component/LoadingComp';
-import Geolocation from '@react-native-community/geolocation';
+import * as Location from 'expo-location';
 import Geocoder from 'react-native-geocoding';
-import Permissions from 'react-native-permissions';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {connect, useSelector} from 'react-redux';
 import {categoryAction} from '../store/actions/customer/category';
 import {registerAction} from '../store/actions/customer/auth';
-import {BottomSheet} from 'react-native-elements';
+import {BottomSheet} from '@rneui/themed';
 
 const DataStep2 = ({
   currenBack,
@@ -72,71 +70,51 @@ const DataStep2 = ({
 
   const getLocation = async () => {
     try {
-      const granted = await PermissionsAndroid.check(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Izinkan Untuk Akses Lokasi',
-          buttonNegative: 'Cancel',
-          buttonPositive: 'OK',
-        },
-      ).then(res => {
-        console.log('locatin', res);
-        // setCheckLocation(res);
-      });
-      return granted;
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        console.log('locatin', true);
+      }
     } catch (e) {
-      console.log('permission error', e.response);
+      console.log('permission error', e);
     }
   };
 
   const handleUserLocation = async () => {
-    const check = await Permissions.check('location').catch(err => {
-      console.error(err);
-
-      throw err;
-    });
-
-    if (check === 'undetermined') {
-      const request = await Permissions.request('location').catch(err => {
-        console.error(err);
-        throw err;
-      });
-    }
-
     try {
-      Geolocation.getCurrentPosition(
-        async position => {
-          const region = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            latitudeDelta: 0.0092,
-            longitudeDelta: 0.0081,
-          };
-          setLongitude(region.longitude);
-          setLatitude(region.latitude);
-          Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
-          Geocoder.from({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          })
-            .then(addressJson => {
-              console.log('location_', addressJson);
-              const _location = addressJson.results[0].formatted_address;
-              setState({
-                markerDescription: _location,
-              });
-            })
-            .catch(error => console.log('err geo', error));
-          setTimeout(() => {
-            // this.map.animateToRegion(region);
-            mapRef.current?.animateToRegion(region);
-          }, 10);
-        },
-        error => {
-          console.log(error, 'error nih guys');
-        },
-        {enableHighAccuracy: false, timeout: 3000, maximumAge: 1000},
-      );
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('location permission denied');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const region = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        latitudeDelta: 0.0092,
+        longitudeDelta: 0.0081,
+      };
+      setLongitude(region.longitude);
+      setLatitude(region.latitude);
+      Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+      Geocoder.from({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      })
+        .then(addressJson => {
+          console.log('location_', addressJson);
+          const _location = addressJson.results[0].formatted_address;
+          setState({
+            markerDescription: _location,
+          });
+        })
+        .catch(error => console.log('err geo', error));
+      setTimeout(() => {
+        mapRef.current?.animateToRegion(region);
+      }, 10);
     } catch (error) {
       console.log(error, 'gagal berubah');
     }

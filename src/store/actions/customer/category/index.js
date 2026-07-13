@@ -1,11 +1,11 @@
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {GET_CATEGORY, GET_CATEGORY_ERROR} from './types';
 
 export const categoryAction = () => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/customer-category`, {
+      .get(`${ENV.APP_ENV}/v1/customer-category`, {
         // headers: {
         //   Authorization: 'Bearer ' + token,
         //   Accept: 'application/json',

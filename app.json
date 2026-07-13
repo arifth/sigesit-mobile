@@ -1,4 +1,8 @@
 {
   "name": "sigesit",
-  "displayName": "sigesit"
+  "displayName": "sigesit",
+  "expo": {
+    "name": "sigesit",
+    "slug": "sigesit"
+  }
 }

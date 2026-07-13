@@ -19,10 +19,10 @@ import Icons from 'react-native-vector-icons/AntDesign';
 import LoadingComp from '../../../component/LoadingComp';
 import io from 'socket.io-client';
 import {connectToSocket} from '../../../store/actions/socket';
-import Geolocation from 'react-native-geolocation-service';
+import * as Location from 'expo-location';
 import Geocoder from 'react-native-geocoding';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../config/env';
 import {RFValue} from 'react-native-responsive-fontsize';
 
 
@@ -52,47 +52,48 @@ const DetailTaskScreen = ({navigation, route, startTaskAction}) => {
       }
     }
     getDataLogin();
-    Geolocation.getCurrentPosition(
-      async position => {
-        const region = {
-          latitude: parseFloat(position.coords.latitude),
-          longitude: parseFloat(position.coords.longitude),
-          latitudeDelta: 0.0092,
-          longitudeDelta: 0.0081,
-        };
-        setLatitude(region.latitude);
-        setLongitude(region.longitude);
-        // tanpa JSON Stringify
-        Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
-        Geocoder.from({
-          latitude: parseFloat(position.coords.latitude),
-          longitude: parseFloat(position.coords.longitude),
+    (async () => {
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('location permission denied');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const region = {
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+        latitudeDelta: 0.0092,
+        longitudeDelta: 0.0081,
+      };
+      setLatitude(region.latitude);
+      setLongitude(region.longitude);
+      // tanpa JSON Stringify
+      Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+      Geocoder.from({
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+      })
+        .then(addressJson => {
+          const _location = addressJson.results[0].formatted_address;
         })
-          .then(addressJson => {
-            //console.log(addressJson, 'addre json');
-            const _location = addressJson.results[0].formatted_address;
-            //console.log(_location);
-          })
-          .catch(error => {
-            // console.log('err geo', error)
-          });
-        setTimeout(() => {
-          // this.map.animateToRegion(region);
-          mapRefCurrent.current?.animateToRegion(region);
-        }, 10);
-      },
-      error => {
-        //console.log(error, 'error nih guys');
-      },
-      {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
-    );
+        .catch(error => {
+          // console.log('err geo', error)
+        });
+      setTimeout(() => {
+        mapRefCurrent.current?.animateToRegion(region);
+      }, 10);
+    })();
     updateSocket();
   }, []);
 
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',

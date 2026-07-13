@@ -12,13 +12,13 @@ import {
 import colors from '../../../styles/colors';
 import Icon from 'react-native-vector-icons/Feather';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../config/env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
 import ButtonPrimaryComp from '../../../component/ButtonPrimaryComp';
 import LoadingComp from '../../../component/LoadingComp';
-import {launchImageLibrary} from 'react-native-image-picker';
-import {BottomSheet} from 'react-native-elements';
+import * as ImagePicker from 'expo-image-picker';
+import {BottomSheet} from '@rneui/themed';
 
 const EditProfileTeknisiScreen = ({navigation}) => {
   const [modalRef, setModalRef] = useState(false);
@@ -58,7 +58,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user`, {
+      .get(`${ENV.APP_ENV}/v1/user`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -82,32 +82,17 @@ const EditProfileTeknisiScreen = ({navigation}) => {
       });
   };
 
-  const chooseFile = () => {
-    let options = {
-      mediaType: 'photo',
-      maxWidth: 300,
-      maxHeight: 550,
-      quality: 1,
-    };
-    launchImageLibrary(options, response => {
-      //('Response = ', response);
-      console.log(response);
-      if (response.didCancel) {
-        //('User cancelled camera picker');
-        return;
-      } else if (response.errorCode == 'camera_unavailable') {
-        // alert('Camera not available on device');
-        return;
-      } else if (response.errorCode == 'permission') {
-        // alert('Permission not satisfied');
-        return;
-      } else if (response.errorCode == 'others') {
-        // alert(response.errorMessage);
-        return;
-      }
-      setFile(response.assets[0]?.uri);
-      console.log(response.assets[0].uri)
+  const chooseFile = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
     });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      setFile(result.assets[0].uri);
+    }
   };
 
   const updateProfile = () => {
@@ -125,7 +110,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
         longitude: longitude.toString()
       }
       axios
-      .post(`${APP_ENV}/v1/user`, data, {
+      .post(`${ENV.APP_ENV}/v1/user`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,
@@ -159,7 +144,7 @@ const EditProfileTeknisiScreen = ({navigation}) => {
       });
       console.log(formBody,'formdBody');
       axios
-        .post(`${APP_ENV}/v1/user`, formBody, {
+        .post(`${ENV.APP_ENV}/v1/user`, formBody, {
           headers: {
             Accept: 'application/json',
             Authorization: 'Bearer ' + token,

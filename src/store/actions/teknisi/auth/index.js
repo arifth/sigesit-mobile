@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {Alert} from 'react-native';
 import {
   LOGOUT_TEKNISI,
@@ -28,7 +28,7 @@ export const loginTeknisiAction = (data, navigation) => {
       loading: false,
     });
     axios
-      .post(`${APP_ENV}/v1/login-id`, data)
+      .post(`${ENV.APP_ENV}/v1/login-id`, data)
       .then(res => {
         dispatch({
           type: POST_LOGIN_TEKNISI,

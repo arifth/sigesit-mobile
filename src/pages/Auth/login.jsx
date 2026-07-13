@@ -14,7 +14,7 @@ import {
 import colors from '../../styles/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../config/env';
 import LoadingComp from '../../component/LoadingComp';
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/FontAwesome5';

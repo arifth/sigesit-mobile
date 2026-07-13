@@ -18,7 +18,7 @@ import {
   profileAction,
   updateProfileAction,
 } from '../../../../store/actions/customer/profile';
-import {launchImageLibrary} from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 
 const EditProfileScreen = ({
   navigation,
@@ -82,31 +82,17 @@ const EditProfileScreen = ({
   }, []);
 
   // handle pick image for avatar
-  const pickImageAvatar = () => {
-    let options = {
-      mediaType: 'photo',
-      maxWidth: 300,
-      maxHeight: 550,
-      quality: 1,
-    };
-    launchImageLibrary(options, response => {
-      //('Response = ', response);
-      console.log(response);
-      if (response.didCancel) {
-        //('User cancelled camera picker');
-        return;
-      } else if (response.errorCode == 'camera_unavailable') {
-        // alert('Camera not available on device');
-        return;
-      } else if (response.errorCode == 'permission') {
-        // alert('Permission not satisfied');
-        return;
-      } else if (response.errorCode == 'others') {
-        // alert(response.errorMessage);
-        return;
-      }
-      setImage(response.assets[0]?.uri);
+  const pickImageAvatar = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
     });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      setImage(result.assets[0].uri);
+    }
   };
 
   const updateProfile = () => {

@@ -8,7 +8,6 @@ import {
   Linking,
   Image,
   Alert,
-  PermissionsAndroid,
   Modal,
   ScrollView,
   ToastAndroid,
@@ -23,16 +22,15 @@ import {connect, useSelector, useDispatch} from 'react-redux';
 import {checkinTaskAction} from '../../../store/actions/teknisi/task';
 import {RFValue} from 'react-native-responsive-fontsize';
 import FormInputPrimaryComp from '../../../component/FormInputComp';
-import Geolocation from 'react-native-geolocation-service';
+import * as Location from 'expo-location';
 import Geocoder from 'react-native-geocoding';
-import Permissions from 'react-native-permissions';
 import LoadingComp from '../../../component/LoadingComp';
-import QRCodeScanner from 'react-native-qrcode-scanner';
+import {CameraView, useCameraPermissions} from 'expo-camera';
 import io from 'socket.io-client';
 import {connectToSocket} from '../../../store/actions/socket';
 import axios from 'axios';
-import {APP_ENV} from '@env';
-import {BottomSheet} from 'react-native-elements';
+import {ENV} from '../../../config/env';
+import {BottomSheet} from '@rneui/themed';
 
 const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   console.log(route);
@@ -59,6 +57,7 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   const [profile, setProfile] = useState('');
   const socket = useSelector(state => state.socket);
   const [modal, setModal] = useState(false);
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
 
   useEffect(() => {
     // get data login
@@ -72,7 +71,6 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       }
     }
     getDataLogin();
-    getLocation();
     handleUserLocation();
     setState({
       markerPosition: {
@@ -81,42 +79,43 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
       },
     });
 
-    Geolocation.getCurrentPosition(
-      async position => {
-        const region = {
-          latitude: parseFloat(position.coords.latitude),
-          longitude: parseFloat(position.coords.longitude),
-          latitudeDelta: 0.0092,
-          longitudeDelta: 0.0081,
-        };
-        setLatitude(region.latitude);
-        setLongitude(region.longitude);
-        setLatitudeUser(region.latitude);
-        setLongitudeUser(region.longitude);
-        // tanpa JSON Stringify
-        Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
-        Geocoder.from({
-          latitude: parseFloat(position.coords.latitude),
-          longitude: parseFloat(position.coords.longitude),
+    (async () => {
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('location permission denied');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const region = {
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+        latitudeDelta: 0.0092,
+        longitudeDelta: 0.0081,
+      };
+      setLatitude(region.latitude);
+      setLongitude(region.longitude);
+      setLatitudeUser(region.latitude);
+      setLongitudeUser(region.longitude);
+      // tanpa JSON Stringify
+      Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+      Geocoder.from({
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+      })
+        .then(addressJson => {
+          const _location = addressJson.results[0].formatted_address;
         })
-          .then(addressJson => {
-            //console.log(addressJson, 'addre json');
-            const _location = addressJson.results[0].formatted_address;
-            //console.log(_location);
-          })
-          .catch(error => {
-            // console.log('err geo', error)
-          });
-        setTimeout(() => {
-          // this.map.animateToRegion(region);
-          mapRefCurrent.current?.animateToRegion(region);
-        }, 10);
-      },
-      error => {
-        //console.log(error, 'error nih guys');
-      },
-      {enableHighAccuracy: true, timeout: 20000, maximumAge: 1000},
-    );
+        .catch(error => {
+          // console.log('err geo', error)
+        });
+      setTimeout(() => {
+        mapRefCurrent.current?.animateToRegion(region);
+      }, 10);
+    })();
     updateSocket();
   }, []);
   // on succsess
@@ -140,7 +139,7 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   // user
   const getUser = token => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -197,19 +196,11 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
 
   const getLocation = async () => {
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Example App',
-          message: 'Example App access to your location ',
-        },
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
         console.log('You can use the location');
-        // Alert.alert('You can use the location');
       } else {
         console.log('location permission denied');
-        // Alert.alert('Location permission denied');
       }
     } catch (err) {
       console.warn(err);
@@ -252,64 +243,47 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
   };
   const handleUserLocation = async () => {
     setLoading(true);
-    const check = await Permissions.check('location').catch(err => {
-      console.error(err);
-
-      throw err;
-    });
-
-    if (check === 'undetermined') {
-      const request = await Permissions.request('location').catch(err => {
-        console.error(err);
-        throw err;
-      });
-      return request;
-    }
-
     try {
-      Geolocation.getCurrentPosition(
-        async position => {
-          const region = {
-            latitude: parseFloat(position.coords.latitude),
-            longitude: parseFloat(position.coords.longitude),
-            latitudeDelta: 0.0092,
-            longitudeDelta: 0.0081,
-          };
-          setLongitude(region.longitude);
-          setLatitude(region.latitude);
-          // setState({
-          //   latitude: region.latitude,
-          //   longitude: region.longitude,
-          // });
-          setState({markerPosition: region});
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('location permission denied');
+        setLoading(false);
+        return;
+      }
 
-          Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
-          setLoading(false);
-          Geocoder.from({
-            latitude: parseFloat(position.coords.latitude),
-            longitude: parseFloat(position.coords.longitude),
-          })
-            .then(addressJson => {
-              console.log(addressJson, 'addre json');
-              const _location = addressJson.results[0].formatted_address;
-              console.log(_location);
-            })
-            .catch(error => console.log('err geo', error));
-          setTimeout(() => {
-            // this.map.animateToRegion(region);
-            mapRefCurrent?.current?.animateToRegion(region);
-          }, 10);
-        },
-        error => {
-          console.log(error, 'error nih guys');
-        },
-        {enableHighAccuracy: true, timeout: 5000, maximumAge: 1000},
-      );
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const region = {
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+        latitudeDelta: 0.0092,
+        longitudeDelta: 0.0081,
+      };
+      setLongitude(region.longitude);
+      setLatitude(region.latitude);
+      setState({markerPosition: region});
+
+      Geocoder.init('AIzaSyAZczYCZRhZaO5n6CvabgPjDaxSqjMUD30');
+      setLoading(false);
+      Geocoder.from({
+        latitude: parseFloat(position.coords.latitude),
+        longitude: parseFloat(position.coords.longitude),
+      })
+        .then(addressJson => {
+          console.log(addressJson, 'addre json');
+          const _location = addressJson.results[0].formatted_address;
+          console.log(_location);
+        })
+        .catch(error => console.log('err geo', error));
+      setTimeout(() => {
+        mapRefCurrent?.current?.animateToRegion(region);
+      }, 10);
     } catch (error) {
       console.log(error, 'gagal berubah');
       setLoading(false);
     }
-    setLoading(false);
   };
 
   const openMaps = (latitude, longitude) => {
@@ -702,14 +676,23 @@ const MapsScreen = ({navigation, route, checkinTaskAction}) => {
         </View>
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={{height: 350, backgroundColor: 'black'}}>
-            <QRCodeScanner
-              reactivate={true}
-              reactivateTimeout={1000}
-              // flashMode={RNCamera.Constants.FlashMode.torch}
-              showMarker={true}
-              cameraStyle={{height: 150}}
-              onRead={onSuccess}
-            />
+            {cameraPermission?.granted ? (
+              <CameraView
+                style={{flex: 1}}
+                barcodeScannerSettings={{
+                  barcodeTypes: ['qr'],
+                }}
+                onBarcodeScanned={(result) => {
+                  onSuccess({data: result.data});
+                }}
+              />
+            ) : (
+              <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+                <TouchableOpacity onPress={requestCameraPermission}>
+                  <Text style={{color: colors.white}}>Izinkan Kamera</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         </ScrollView>
       </Modal>

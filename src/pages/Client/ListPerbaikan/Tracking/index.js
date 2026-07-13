@@ -2,7 +2,6 @@ import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
-  PermissionsAndroid,
   TouchableOpacity,
   Dimensions,
   StyleSheet,
@@ -11,7 +10,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import {BottomSheet} from 'react-native-elements';
+import {BottomSheet} from '@rneui/themed';
 import MapViewDirections from 'react-native-maps-directions';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import Icons from 'react-native-vector-icons/Feather';

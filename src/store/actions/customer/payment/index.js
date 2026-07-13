@@ -1,11 +1,11 @@
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {GET_PAYMENT_METHOD, GET_PAYMENT_METHOD_ERROR} from './types';
 
 export const paymentAction = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/task/payment-method`, {
+      .get(`${ENV.APP_ENV}/v1/task/payment-method`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',

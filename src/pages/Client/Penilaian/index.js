@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {View, Text, ScrollView, Image} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import colors from '../../../styles/colors';
-import StarRating from 'react-native-star-rating';
+import StarRating from 'react-native-star-rating-widget';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSelector, connect} from 'react-redux';
 import ButtonPrimaryComp from '../../../component/ButtonPrimaryComp';
@@ -75,18 +75,11 @@ const PenilaianRatingTeknisi = ({route, navigation, rateAction}) => {
                 marginVertical: 16,
               }}>
               <StarRating
-                disabled={false}
-                emptyStar={'star'}
-                fullStar={'star'}
-                halfStar={'star-half-empty'}
-                iconSet={'FontAwesome'}
-                maxStars={5}
-                required={true}
-                fullStarColor={colors.yellow}
-                emptyStarColor={colors.gray}
                 rating={rate}
-                buttonStyle={{marginHorizontal: 5}}
-                selectedStar={rating => setRate(rating)}
+                onChange={rating => setRate(rating)}
+                maxStars={5}
+                starSize={32}
+                color={colors.yellow}
               />
             </View>
           </View>

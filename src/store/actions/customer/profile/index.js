@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {APP_ENV} from '@env';
+import {ENV} from '../../../../config/env';
 import {
   GET_PROFILE,
   GET_PROFILE_ERROR,
@@ -11,7 +11,7 @@ import {Alert} from 'react-native';
 export const profileAction = token => {
   return dispatch => {
     axios
-      .get(`${APP_ENV}/v1/user/`, {
+      .get(`${ENV.APP_ENV}/v1/user/`, {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -42,7 +42,7 @@ export const updateProfileAction = (data, token, navigation) => {
       loading: true,
     });
     axios
-      .post(`${APP_ENV}/v1/user`, data, {
+      .post(`${ENV.APP_ENV}/v1/user`, data, {
         headers: {
           Accept: 'application/json',
           Authorization: 'Bearer ' + token,

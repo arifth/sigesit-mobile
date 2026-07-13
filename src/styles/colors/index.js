@@ -31,7 +31,46 @@ const colors = {
     red:"#EB1F28",
     blueMaroon:'#23556F',
     orangeLight:'#FBE187',
-    orangeMarron:'#FF9A00'
+    orangeMarron:'#FF9A00',
+
+    // === New Design Tokens (Splash & Home) ===
+    // Primary Navy
+    navy: '#0A1F3E',
+    navyLight: '#1B3A5C',
+
+    // Accent
+    accent: '#2563EB',
+
+    // Semantic (new)
+    successNew: '#10B981',
+    warningNew: '#F59E0B',
+    dangerNew: '#EF4444',
+
+    // Background
+    bgLight: '#F8FAFC',
+    cardBg: '#FFFFFF',
+
+    // Text
+    textPrimary: '#1E293B',
+    textSecondary: '#64748B',
+    textLight: '#94A3B8',
+
+    // Splash specific
+    splashBg: '#0A1F3E',
+    splashSubtitle: '#94A3B8',
 }
+
+export const STATUS_COLORS = {
+  waiting: { bg: '#E2E8F0', text: '#64748B' },
+  pending: { bg: '#FEF3C7', text: '#D97706' },
+  repeat:  { bg: '#FEE2E2', text: '#DC2626' },
+  done:    { bg: '#D1FAE5', text: '#059669' },
+};
+
+export const ACTION_BUTTON_TEXT = {
+  waiting: 'Start Travel',
+  pending: 'Next Action',
+  repeat:  'Start Repair',
+};
 
 export default colors;
