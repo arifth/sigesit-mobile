@@ -12,6 +12,7 @@ import {
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/Feather';
 import * as Location from 'expo-location';
+import {DetailTaskSkeleton} from '../../component/ScreenSkeleton';
 import OSMMap from '../../component/OSMMap';
 import BottomSheet from '@gorhom/bottom-sheet';
 import StatusBadge from '../../component/StatusBadge';
@@ -65,11 +66,18 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
   const snapPoints = useMemo(() => ['45%', '85%'], []);
   const [routeCoords, setRouteCoords] = useState<Array<{latitude: number; longitude: number}>>([]);
   const [currentLocation, setCurrentLocation] = useState({latitude: -6.241001858122231, longitude: 106.83308823713459});
+  const [isLoading, setIsLoading] = useState(true);
 
   const steps = useMemo(
     () => getStepsFromProgress(task.progressStep ?? 1),
     [task.progressStep],
   );
+
+  // Simple timeout to switch from skeleton to content
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Check & request location permission + get current location
   useEffect(() => {
@@ -89,6 +97,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
               {text: 'Nanti', style: 'cancel'},
             ],
           );
+          setIsLoading(false);
           return;
         }
       }
@@ -103,8 +112,10 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
           longitude: loc.coords.longitude,
         });
         console.log('[DetailTask] Current location: https://www.google.com/maps?q=' + loc.coords.latitude + ',' + loc.coords.longitude);
+        setIsLoading(false);
       } catch (err) {
         console.warn('Failed to get current location:', err);
+        setIsLoading(false);
       }
     };
     initLocation();
@@ -174,6 +185,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
           style={styles.sheetContent}
           contentContainerStyle={styles.sheetContentContainer}
           showsVerticalScrollIndicator={false}>
+          {isLoading ? <DetailTaskSkeleton /> : (<>
           {/* Detail Tugas Header */}
           <View style={styles.detailHeader}>
             <Text style={styles.detailTitle}>Detail Tugas</Text>
@@ -230,6 +242,7 @@ const DetailTaskNewScreen = ({navigation, route}: any) => {
             phone=""
             avatarUri={task.teknisiAvatar}
           />
+          </>)}
         </ScrollView>
       </BottomSheet>
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from 'react-native-vector-icons/Feather';
 import moment from 'moment';
 import TaskCard from '../../component/TaskCard';
+import {TaskListSkeleton} from '../../component/TaskCardSkeleton';
 import BottomTabNav from '../../component/BottomTabNav';
 import colors from '../../styles/colors';
 
@@ -181,6 +182,14 @@ const getGreeting = (): string => {
 };
 
 const HomeScreen = ({navigation}: any) => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate API fetch delay
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
@@ -208,7 +217,9 @@ const HomeScreen = ({navigation}: any) => {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
-        {MOCK_TASKS.length === 0 ? (
+        {isLoading ? (
+          <TaskListSkeleton count={3} />
+        ) : MOCK_TASKS.length === 0 ? (
           <Text style={styles.emptyText}>Tidak ada tugas hari ini</Text>
         ) : (
           MOCK_TASKS.map(task => (

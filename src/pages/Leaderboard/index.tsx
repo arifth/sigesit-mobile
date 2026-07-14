@@ -1,8 +1,9 @@
-import React from 'react';
-import {View, Text, StyleSheet, ScrollView, StatusBar, Image} from 'react-native';
+import React, {useState, useEffect} from 'react';
+import {View, Text, StyleSheet, ScrollView, StatusBar} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from '@expo/vector-icons/Feather';
 import BottomTabNav from '../../component/BottomTabNav';
+import {LeaderboardSkeleton} from '../../component/ScreenSkeleton';
 import colors from '../../styles/colors';
 
 const TOP_3 = [
@@ -18,11 +19,19 @@ const RANKINGS = [
 ];
 
 const LeaderboardScreen = ({navigation}: any) => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={colors.navy} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {isLoading ? <LeaderboardSkeleton /> : (<>
         {/* Header Section - Navy */}
         <View style={styles.headerSection}>
           <Text style={styles.headerTitle}>Peringkat Teknisi</Text>
@@ -117,6 +126,7 @@ const LeaderboardScreen = ({navigation}: any) => {
             </View>
           ))}
         </View>
+        </>)}
       </ScrollView>
 
       <BottomTabNav

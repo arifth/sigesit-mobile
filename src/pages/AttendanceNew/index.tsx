@@ -4,6 +4,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import Icon from '@expo/vector-icons/Feather';
 import BottomTabNav from '../../component/BottomTabNav';
 import Toast from '../../component/Toast';
+import {AttendanceSkeleton} from '../../component/ScreenSkeleton';
 import colors from '../../styles/colors';
 import moment from 'moment';
 
@@ -18,9 +19,15 @@ const HISTORY = [
 
 const AttendanceNewScreen = ({navigation}: any) => {
   const [time, setTime] = useState(moment().format('HH:mm:ss'));
+  const [isLoading, setIsLoading] = useState(true);
   const [checkinTime, setCheckinTime] = useState('');
   const [checkoutTime, setCheckoutTime] = useState('');
   const [toast, setToast] = useState({visible: false, type: 'success' as 'success' | 'error', message: ''});
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -55,6 +62,7 @@ const AttendanceNewScreen = ({navigation}: any) => {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {isLoading ? <AttendanceSkeleton /> : (<>
         {/* Clock Card */}
         <View style={styles.clockCard}>
           <Text style={styles.clockText}>{time}</Text>
@@ -149,6 +157,7 @@ const AttendanceNewScreen = ({navigation}: any) => {
           </View>
           <Icon name="award" size={32} color={'rgba(255,255,255,0.3)'} />
         </View>
+        </>)}
       </ScrollView>
 
       <BottomTabNav activeTab="attendance" onTabPress={(tab) => {
